@@ -39,3 +39,9 @@
 ## 귀가 후
 
 - 맥북에서 `git pull`로 클라우드 작업을 받는다.
+
+## 개인 기록 (`personal/`)
+
+- `personal/`은 PO 개인 기록용 별도 비공개 레포다. 프로젝트 `.gitignore` 대상이라 이 레포에는 올라가지 않는다.
+- 맥북과 클라우드 모두 `opendata-dashboard/personal/`에 clone해서 쓴다.
+- 규칙은 그 레포의 `CLAUDE.md`를 따른다. 내용을 이 프로젝트 문서로 옮기지 않는다.
