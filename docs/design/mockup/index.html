@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <!--
-  Open Data Dashboard - static design mockup (task 8, ui-design).
-  Not the real site. No network, no CDN, no build. Charts are inline SVG drawn by the small script below.
+  Open Data Dashboard - static design mockup (task 8, ui-design, rev. 2: dark only + icons).
+  Not the real site. No network, no CDN, no build. Charts and icons are inline SVG.
   All numbers are MOCKUP VALUES copied from site/data/demo/dashboard.json (generated 2026-12-17, Paris).
   - Weather section: in production this is live Open-Meteo data, so it shows NO DEMO badge here.
     The values below are mockup values only (demo JSON), not real measurements.
   - Transport and bikes sections: DEMO in production too, so they carry banner + badge + watermark.
-  Open with ?lang=en|fr|ko and ?theme=light|dark (default: OS setting).
+  Single dark theme (no light mode, no OS switch, no toggle). Open with ?lang=en|fr|ko.
 -->
 <html lang="en">
 <head>
@@ -15,39 +15,34 @@
 <title>Open Data Dashboard - design mockup</title>
 <style>
 :root {
-  color-scheme: light;
-  --page: #f9f9f9;
-  --surface: #ffffff;
-  --ink: #191919;
-  --ink-2: #666666;
-  --grid: #e7e7e7;
-  --axis: #c2c2c2;
-  --border: rgba(11, 11, 11, 0.10);
-  --accent: #257de0;
-  --s1: #257de0;
-  --s2: #f47230;
-  --demo-bg: #fbb315;
-  --demo-ink: #0b0b0b;
-  --demo-edge: #b37a00;
-  --watermark: rgba(25, 25, 25, 0.06);
-  --error: #dc3c3d;
-  --track: #efefef;
-}
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) {
-    color-scheme: dark;
-    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
-    --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10);
-    --accent: #338ced; --s1: #338ced; --s2: #e76624;
-    --demo-edge: #fbb315; --watermark: rgba(239, 239, 239, 0.07); --track: #383838;
-  }
-}
-:root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
-  --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10);
-  --accent: #338ced; --s1: #338ced; --s2: #e76624;
-  --demo-edge: #fbb315; --watermark: rgba(239, 239, 239, 0.07); --track: #383838;
+  /* surfaces: blue-tinted near-black, never #000 */
+  --page: #0b0f14;
+  --surface: #151b22;       /* cards and chart surface */
+  --raised: #202730;        /* controls, hover */
+  /* ink: low-chroma blue-gray off-white, never #fff */
+  --ink: #dee5ed;
+  --ink-2: #a1acb9;
+  --ink-3: #6b7681;         /* disabled / no value */
+  --grid: #242c36;
+  --axis: #3e4956;
+  --track: #2a323d;
+  --border: rgba(222, 229, 237, 0.10);
+  --accent: #338ced;
+  --error: #eb6263;
+  /* categorical hues (dark steps, validated on --surface) */
+  --c-blue: #338ced; --c-orange: #e76624; --c-aqua: #00a888;
+  --c-magenta: #e24d8b; --c-green: #0aac23; --c-violet: #9887ef;
+  /* roles */
+  --sec-weather: var(--c-blue); --sec-transport: var(--c-magenta); --sec-bikes: var(--c-green);
+  --temp-max: var(--c-orange); --temp-min: var(--c-blue); --precip: var(--c-aqua);
+  --air: var(--c-violet); --transport: var(--c-magenta);
+  --bike-mech: var(--c-green); --bike-ebike: var(--c-violet);
+  /* EAQI ordinal ramp, one hue (violet), dim = good -> bright = extremely poor */
+  --eaqi-1: #673ba2; --eaqi-2: #7c58b3; --eaqi-3: #9274c3; --eaqi-4: #a890d4; --eaqi-5: #bface4; --eaqi-6: #d7c9f3;
+  /* DEMO only */
+  --demo-bg: #fbb315; --demo-ink: #0b0f14; --demo-edge: #fbb315;
+  --watermark: rgba(251, 179, 21, 0.12);
 }
 * { box-sizing: border-box; }
 body {
@@ -57,53 +52,69 @@ body {
 :lang(ko) body, html:lang(ko) { word-break: keep-all; }
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
+/* icons: inline SVG sprite, stroke = currentColor */
+.ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.ico.md { width: 20px; height: 20px; vertical-align: -4px; }
+.ico.lg { width: 28px; height: 28px; }
+
 /* mockup-only annotation strip (not part of the real site) */
 .mock-note { border-bottom: 1px dashed var(--axis); color: var(--ink-2); font-size: 12px; padding: 4px 0; text-align: center; }
 .mock-divider { margin: 40px 0 12px; padding: 6px 10px; border: 1px dashed var(--axis); border-radius: 6px; color: var(--ink-2); font-size: 12px; }
 
 /* header */
-header { background: var(--surface); border-bottom: 1px solid var(--border); }
-.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+header { background: var(--page); border-bottom: 1px solid var(--border); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
 .brand h1 { margin: 0; font-size: 20px; font-weight: 650; }
-.brand .updated { color: var(--ink-2); font-size: 13px; }
-.lang { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.brand .updated { color: var(--ink-2); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.lang-wrap { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.lang { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
 .lang button { border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; padding: 6px 12px; min-width: 44px; min-height: 36px; cursor: pointer; }
-.lang button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.lang button[aria-pressed="true"] { background: rgba(51, 140, 237, 0.18); color: var(--ink); font-weight: 650; box-shadow: inset 0 -2px 0 var(--accent); }
 
 /* DEMO: global banner */
-.demo-banner { position: sticky; top: 0; z-index: 10; background: var(--demo-bg); color: var(--demo-ink); border-bottom: 2px solid var(--demo-edge); }
-.demo-banner .wrap { display: flex; gap: 10px; align-items: flex-start; padding-top: 10px; padding-bottom: 10px; font-size: 14px; font-weight: 500; }
-.demo-banner .icon { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--demo-ink); display: grid; place-items: center; font-weight: 800; font-size: 12px; line-height: 1; margin-top: 1px; }
+.demo-banner { position: sticky; top: 0; z-index: 10; background: var(--demo-bg); color: var(--demo-ink); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.demo-banner .wrap { display: flex; gap: 10px; align-items: flex-start; padding-top: 10px; padding-bottom: 10px; font-size: 14px; font-weight: 550; }
+.demo-banner .ico { margin-top: 0; vertical-align: 0; }
 
 /* DEMO: badge */
-.badge { display: inline-block; vertical-align: 2px; margin-inline-start: 6px; padding: 1px 6px; border-radius: 4px; background: var(--demo-bg); color: var(--demo-ink); border: 1px solid var(--demo-edge); font-size: 11px; font-weight: 800; letter-spacing: .06em; line-height: 16px; white-space: nowrap; }
+.badge { display: inline-flex; align-items: center; gap: 3px; vertical-align: 2px; margin-inline-start: 6px; padding: 1px 6px; border-radius: 4px; background: var(--demo-bg); color: var(--demo-ink); border: 1px solid var(--demo-edge); font-size: 11px; font-weight: 800; letter-spacing: .06em; line-height: 16px; white-space: nowrap; }
+.badge .ico { width: 11px; height: 11px; stroke-width: 2.6; vertical-align: 0; }
 
 /* tabs */
-nav.tabs { border-bottom: 1px solid var(--border); background: var(--surface); }
+nav.tabs { border-bottom: 1px solid var(--border); background: var(--page); }
 .tablist { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tab { flex: none; white-space: nowrap; border: 0; background: none; color: var(--ink-2); font: inherit; font-weight: 550; padding: 12px 14px 10px; min-height: 44px; border-bottom: 3px solid transparent; cursor: pointer; }
-.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tab { flex: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border: 0; background: none; color: var(--ink-2); font: inherit; font-weight: 550; padding: 12px 14px 10px; min-height: 44px; border-bottom: 3px solid transparent; cursor: pointer; }
+.tab .ico { color: var(--tc); }
+.tab .badge { margin-inline-start: 0; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--tc); }
+.tab.weather { --tc: var(--sec-weather); } .tab.transport { --tc: var(--sec-transport); } .tab.bikes { --tc: var(--sec-bikes); }
 
 main { padding-bottom: 40px; }
 .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 24px 0 12px; }
-.panel-head h2 { margin: 0; font-size: 18px; }
-.panel-head .scope { color: var(--ink-2); font-size: 13px; }
+.panel-head h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.panel-head h2 .ico { color: var(--sc); }
+.panel-head h2 .badge { margin-inline-start: 0; }
+.panel-head .scope { color: var(--ink-2); font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+.sec-weather { --sc: var(--sec-weather); } .sec-transport { --sc: var(--sec-transport); } .sec-bikes { --sc: var(--sec-bikes); }
 
 /* city selector */
-.cities { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; padding: 6px 14px; min-height: 36px; border-radius: 999px; cursor: pointer; }
-.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+.cities { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+.cities > .ico { color: var(--ink-2); }
+.chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 14px; padding: 6px 14px; min-height: 36px; border-radius: 999px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: rgba(51, 140, 237, 0.18); color: var(--ink); border-color: var(--accent); font-weight: 600; }
 
 /* summary cards */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; min-width: 0; }
-.card .label { color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
-.card { position: relative; }
-.card .label:has(.badge) { padding-inline-end: 52px; }
-.card .label .badge { position: absolute; top: 10px; inset-inline-end: 10px; margin: 0; }
+.card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.card .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.card .tile { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--hue); background: color-mix(in srgb, var(--hue) 16%, var(--surface)); }
+.card .label { color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; line-height: 1.3; }
+.card .badge { margin: 0; }
 .card .value { font-size: 26px; font-weight: 650; margin-top: 2px; }
 .card .value small { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-inline-start: 2px; }
-.card .sub { color: var(--ink-2); font-size: 12px; }
+.card .value.none { color: var(--ink-3); }
+.card .sub { color: var(--ink-2); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
 
 /* chart grid */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -125,13 +136,15 @@ figure.chart figcaption { color: var(--ink-2); font-size: 12px; margin-top: 4px;
 
 /* states */
 .state { display: grid; place-items: center; text-align: center; min-height: 180px; color: var(--ink-2); border: 1px dashed var(--axis); border-radius: 8px; padding: 16px; font-size: 14px; }
+.state .ico.lg { color: var(--ink-3); display: block; margin: 0 auto 8px; }
 .state strong { display: block; color: var(--ink); margin-bottom: 4px; }
-.state.error { border: 1px solid var(--error); }
-.state.error strong::before { content: "! "; color: var(--error); }
-.retry { margin-top: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 6px; }
+.state.error { border: 1px solid var(--error); background: color-mix(in srgb, var(--error) 6%, var(--surface)); }
+.state.error .ico.lg { color: var(--error); }
+.retry { margin-top: 10px; display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--border); background: var(--raised); color: var(--ink); font: inherit; font-size: 13px; padding: 6px 12px; min-height: 36px; border-radius: 6px; }
 
 footer { border-top: 1px solid var(--border); color: var(--ink-2); font-size: 12px; padding: 16px 0 32px; }
-footer p { margin: 4px 0; }
+footer p { margin: 6px 0; display: flex; gap: 8px; align-items: flex-start; }
+footer .ico { margin-top: 1px; vertical-align: 0; }
 
 @media (max-width: 899px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
@@ -147,42 +160,68 @@ footer p { margin: 4px 0; }
   .cities { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .chip { flex: none; }
   .tablist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; }
-  .tab { white-space: normal; font-size: 13px; line-height: 1.25; padding: 10px 6px 8px; text-align: center; }
-  .tab .badge { display: block; width: fit-content; margin: 4px auto 0; }
+  .tab { flex-direction: column; gap: 4px; white-space: normal; font-size: 13px; line-height: 1.25; padding: 10px 6px 8px; text-align: center; }
 }
 </style>
 </head>
 <body>
+<!-- icon sprite: 24x24 grid, stroke 2, round caps/joins, currentColor. Always paired with a visible text label. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-weather" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M8 2v1.2M2 8h1.2M3.8 3.8l.9.9M12.2 3.8l-.9.9"/><path d="M9 20h8a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.2 1.6A2.8 2.8 0 0 0 9 20Z"/></symbol>
+    <symbol id="i-train" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10.5h12M9 17l-2 4M15 17l2 4M9.5 13.8h.01M14.5 13.8h.01"/></symbol>
+    <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9.5 9h6l3 7.5M9.5 9l3 7.5h-7M8 6h3M15.5 9l-1-3h2.5"/></symbol>
+    <symbol id="i-temp-up" viewBox="0 0 24 24"><path d="M11 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M18 14V4M15 7l3-3 3 3"/></symbol>
+    <symbol id="i-temp-down" viewBox="0 0 24 24"><path d="M11 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M18 4v10M15 11l3 3 3-3"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11Z"/></symbol>
+    <symbol id="i-particles" viewBox="0 0 24 24"><circle cx="7" cy="7" r="2"/><circle cx="16.5" cy="5.5" r="1.5"/><circle cx="12" cy="12.5" r="2.5"/><circle cx="6" cy="17.5" r="1.5"/><circle cx="17.5" cy="17" r="2"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="M12 18l4-5"/><path d="M6.5 13.5l1 .6M12 8.5v1.2M17.5 13.5l-1 .6"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5M12 17.4v.1"/></symbol>
+    <symbol id="i-source" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+    <symbol id="i-empty" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6l2.5 2.5"/><path d="M20.5 3.5v5h-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  </defs>
+</svg>
 <div class="mock-note">DESIGN MOCKUP · 디자인 목업 · values are placeholders from site/data/demo/dashboard.json</div>
 
 <header>
   <div class="wrap head">
     <div class="brand">
       <h1 data-i="app.title"></h1>
-      <div class="updated" data-i="app.updated"></div>
+      <div class="updated"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span data-i="app.updated"></span></div>
     </div>
-    <div class="lang" role="group" aria-label="Language">
-      <button data-lang="en">EN</button><button data-lang="fr">FR</button><button data-lang="ko">KO</button>
+    <div class="lang-wrap"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="en">EN</button><button data-lang="fr">FR</button><button data-lang="ko">KO</button>
+      </div>
     </div>
   </div>
 </header>
 
 <div class="demo-banner" role="status">
-  <div class="wrap"><span class="icon" aria-hidden="true">!</span><span data-i="demo.banner.partial"></span></div>
+  <div class="wrap"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span data-i="demo.banner.partial"></span></div>
 </div>
 
 <nav class="tabs">
   <div class="wrap tablist" role="tablist">
-    <button class="tab" role="tab" aria-selected="true" data-i="tab.weather"></button>
-    <button class="tab" role="tab" aria-selected="false"><span data-i="tab.transport"></span><span class="badge">DEMO</span></button>
-    <button class="tab" role="tab" aria-selected="false"><span data-i="tab.bikes"></span><span class="badge">DEMO</span></button>
+    <button class="tab weather" role="tab" aria-selected="true"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-weather"/></svg><span data-i="tab.weather"></span></button>
+    <button class="tab transport" role="tab" aria-selected="false"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-train"/></svg><span data-i="tab.transport"></span><span class="badge">DEMO</span></button>
+    <button class="tab bikes" role="tab" aria-selected="false"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-bike"/></svg><span data-i="tab.bikes"></span><span class="badge">DEMO</span></button>
   </div>
 </nav>
 
 <main class="wrap">
   <!-- ============ WEATHER (live in production; MOCKUP VALUES here, no DEMO badge by design) ============ -->
-  <div class="panel-head"><h2 data-i="tab.weather"></h2><span class="scope" data-i="weather.scope"></span></div>
+  <div class="panel-head sec-weather"><h2><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-weather"/></svg><span data-i="tab.weather"></span></h2>
+    <span class="scope"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-source"/></svg><span data-i="weather.scope"></span></span></div>
   <div class="cities" role="group">
+    <svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>
     <button class="chip" aria-pressed="true" data-i="city.paris"></button>
     <button class="chip" aria-pressed="false" data-i="city.lyon"></button>
     <button class="chip" aria-pressed="false" data-i="city.marseille"></button>
@@ -191,15 +230,15 @@ footer p { margin: 4px 0; }
   </div>
   <!-- mockup values: paris summary from demo JSON -->
   <div class="cards">
-    <div class="card"><div class="label" data-i="summary.temp_max_mean"></div><div class="value">8.0<small>°C</small></div></div>
-    <div class="card"><div class="label" data-i="summary.temp_min_mean"></div><div class="value">2.5<small>°C</small></div></div>
-    <div class="card"><div class="label" data-i="summary.precip_total"></div><div class="value">116.3<small>mm</small></div></div>
-    <div class="card"><div class="label" data-i="summary.pm25_mean"></div><div class="value">16.4<small>µg/m³</small></div></div>
-    <div class="card"><div class="label" data-i="summary.eaqi_max"></div><div class="value">100</div><div class="sub" data-i="eaqi.band.very_poor"></div></div>
+    <div class="card" style="--hue:var(--temp-max)"><div class="top"><span class="tile"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-temp-up"/></svg></span></div><div class="label" data-i="summary.temp_max_mean"></div><div class="value">8.0<small>°C</small></div></div>
+    <div class="card" style="--hue:var(--temp-min)"><div class="top"><span class="tile"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-temp-down"/></svg></span></div><div class="label" data-i="summary.temp_min_mean"></div><div class="value">2.5<small>°C</small></div></div>
+    <div class="card" style="--hue:var(--precip)"><div class="top"><span class="tile"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-drop"/></svg></span></div><div class="label" data-i="summary.precip_total"></div><div class="value">116.3<small>mm</small></div></div>
+    <div class="card" style="--hue:var(--air)"><div class="top"><span class="tile"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-particles"/></svg></span></div><div class="label" data-i="summary.pm25_mean"></div><div class="value">16.4<small>µg/m³</small></div></div>
+    <div class="card" style="--hue:var(--air)"><div class="top"><span class="tile"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-gauge"/></svg></span></div><div class="label" data-i="summary.eaqi_max"></div><div class="value">100</div><div class="sub"><span class="swatch" style="background:var(--eaqi-5)"></span><span data-i="eaqi.band.very_poor"></span></div></div>
   </div>
   <div class="grid">
     <figure class="chart wide"><h3 data-i="chart.temperature.title"></h3><div class="unit">°C</div>
-      <div class="legend"><span><i class="line" style="background:var(--s2)"></i><span data-i="chart.temperature.max"></span></span><span><i class="line" style="background:var(--s1)"></i><span data-i="chart.temperature.min"></span></span></div>
+      <div class="legend"><span><i class="line" style="background:var(--temp-max)"></i><span data-i="chart.temperature.max"></span></span><span><i class="line" style="background:var(--temp-min)"></i><span data-i="chart.temperature.min"></span></span></div>
       <div class="plot" id="c-temp"></div></figure>
     <figure class="chart"><h3 data-i="chart.precip.title"></h3><div class="unit">mm</div><div class="plot" id="c-precip"></div></figure>
     <figure class="chart"><h3 data-i="chart.pm25.title"></h3><div class="unit">µg/m³</div><div class="plot" id="c-pm25"></div></figure>
@@ -209,10 +248,11 @@ footer p { margin: 4px 0; }
 
   <!-- ============ TRANSPORT (DEMO) ============ -->
   <div class="mock-divider" data-i="mock.tab2"></div>
-  <div class="panel-head"><h2><span data-i="tab.transport"></span><span class="badge">DEMO</span></h2><span class="scope" data-i="transport.scope"></span></div>
+  <div class="panel-head sec-transport"><h2><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-train"/></svg><span data-i="tab.transport"></span><span class="badge">DEMO</span></h2>
+    <span class="scope"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span data-i="transport.scope"></span></span></div>
   <div class="cards">
-    <div class="card"><div class="label"><span data-i="summary.transport.total"></span><span class="badge">DEMO</span></div><div class="value">553</div></div>
-    <div class="card"><div class="label"><span data-i="summary.transport.top_line"></span><span class="badge">DEMO</span></div><div class="value">RER B</div><div class="sub" data-i="transport.top_count"></div></div>
+    <div class="card" style="--hue:var(--transport)"><div class="top"><span class="tile"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-train"/></svg></span><span class="badge">DEMO</span></div><div class="label" data-i="summary.transport.total"></div><div class="value">553</div></div>
+    <div class="card" style="--hue:var(--transport)"><div class="top"><span class="tile"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-route"/></svg></span><span class="badge">DEMO</span></div><div class="label" data-i="summary.transport.top_line"></div><div class="value">RER B</div><div class="sub" data-i="transport.top_count"></div></div>
   </div>
   <div class="grid">
     <figure class="chart"><h3><span data-i="chart.transport_by_line.title"></span><span class="badge">DEMO</span></h3><div class="unit" data-i="chart.transport_by_line.axis"></div><div class="plot" id="c-lines"></div></figure>
@@ -222,32 +262,36 @@ footer p { margin: 4px 0; }
 
   <!-- ============ BIKES (DEMO) ============ -->
   <div class="mock-divider" data-i="mock.tab3"></div>
-  <div class="panel-head"><h2><span data-i="tab.bikes"></span><span class="badge">DEMO</span></h2><span class="scope" data-i="bikes.scope"></span></div>
+  <div class="panel-head sec-bikes"><h2><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-bike"/></svg><span data-i="tab.bikes"></span><span class="badge">DEMO</span></h2>
+    <span class="scope"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span data-i="bikes.scope"></span></span></div>
   <div class="cards">
-    <div class="card"><div class="label"><span data-i="summary.bikes.fill_rate"></span><span class="badge">DEMO</span></div><div class="value">55<small>%</small></div><div class="sub" data-i="bikes.fill_sub"></div></div>
+    <div class="card" style="--hue:var(--bike-mech)"><div class="top"><span class="tile"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-bike"/></svg></span><span class="badge">DEMO</span></div><div class="label" data-i="summary.bikes.fill_rate"></div><div class="value">55<small>%</small></div><div class="sub" data-i="bikes.fill_sub"></div></div>
   </div>
   <div class="grid">
     <figure class="chart wide"><h3><span data-i="chart.bikes_trend.title"></span><span class="badge">DEMO</span></h3><div class="unit" data-i="chart.bikes_trend.axis"></div>
       <div class="multiples" id="c-trend"></div></figure>
     <figure class="chart wide"><h3><span data-i="chart.bikes_latest.title"></span><span class="badge">DEMO</span></h3><div class="unit" data-i="bikes.latest_unit"></div>
-      <div class="legend"><span><i style="background:var(--s1)"></i><span data-i="bikes.type.mechanical"></span></span><span><i style="background:var(--s2)"></i><span data-i="bikes.type.ebike"></span></span><span><i style="background:var(--track)"></i><span data-i="bikes.empty_docks"></span></span></div>
+      <div class="legend"><span><i style="background:var(--bike-mech)"></i><span data-i="bikes.type.mechanical"></span></span><span><i style="background:var(--bike-ebike)"></i><span data-i="bikes.type.ebike"></span></span><span><i style="background:var(--track)"></i><span data-i="bikes.empty_docks"></span></span></div>
       <div class="plot" id="c-latest"></div></figure>
   </div>
 
   <!-- ============ STATES (examples) ============ -->
   <div class="mock-divider" data-i="mock.states"></div>
+  <div class="cards">
+    <div class="card" style="--hue:var(--air)"><div class="top"><span class="tile"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-particles"/></svg></span></div><div class="label" data-i="summary.pm25_mean"></div><div class="value none">–</div><div class="sub" data-i="city.seoul"></div></div>
+  </div>
   <div class="grid">
     <figure class="chart"><h3 data-i="chart.pm25.title"></h3><div class="unit">µg/m³ · <span data-i="city.seoul"></span></div>
-      <div class="state"><div><strong data-i="status.no_air"></strong><span data-i="status.no_air_hint"></span></div></div></figure>
+      <div class="state"><div><svg class="ico lg" aria-hidden="true" focusable="false"><use href="#i-empty"/></svg><strong data-i="status.no_air"></strong><span data-i="status.no_air_hint"></span></div></div></figure>
     <figure class="chart"><h3 data-i="status.error_title"></h3><div class="unit">&nbsp;</div>
-      <div class="state error"><div><strong data-i="status.load_error"></strong><span data-i="status.load_error_hint"></span><br><button class="retry" data-i="status.retry"></button></div></div></figure>
+      <div class="state error"><div><svg class="ico lg" aria-hidden="true" focusable="false"><use href="#i-error"/></svg><strong data-i="status.load_error"></strong><span data-i="status.load_error_hint"></span><br><button class="retry"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retry"/></svg><span data-i="status.retry"></span></button></div></div></figure>
   </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <p data-i="attribution.weather"></p>
-    <p data-i="attribution.demo_mobility"></p>
+    <p><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-source"/></svg><span data-i="attribution.weather"></span></p>
+    <p><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span data-i="attribution.demo_mobility"></span></p>
   </div>
 </footer>
 
@@ -437,7 +481,7 @@ function linePath(f, xs, ys, values, color) {
   const d = values.map((v, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join("");
   el("path", { d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, f.svg);
 }
-function hoverDots(f, xs, ys, values, color, label) {
+function hoverDots(f, xs, ys, values, label) {
   values.forEach((v, i) => {
     const g = el("g", {}, f.svg);
     el("rect", { x: xs(i) - (f.x1 - f.x0) / values.length / 2, y: f.y1, width: (f.x1 - f.x0) / values.length, height: f.y0 - f.y1, fill: "transparent" }, g);
@@ -448,8 +492,8 @@ function hoverDots(f, xs, ys, values, color, label) {
 function drawTemperature() {
   const f = frame(document.getElementById("c-temp"), 240, { l: 36, r: 44, t: 10, b: 26 });
   const y = yAxis(f, -5, 20, 5), x = xDates(f, 30);
-  linePath(f, x, y, W.tmax, "var(--s2)");
-  linePath(f, x, y, W.tmin, "var(--s1)");
+  linePath(f, x, y, W.tmax, "var(--temp-max)");
+  linePath(f, x, y, W.tmin, "var(--temp-min)");
   text(f.svg, f.x1 + 6, y(W.tmax[29]) + 4, t("chart.temperature.max"), { class: "direct" });
   text(f.svg, f.x1 + 6, y(W.tmin[29]) + 4, t("chart.temperature.min"), { class: "direct" });
   W.tmax.forEach((v, i) => {
@@ -465,7 +509,7 @@ function drawBars(hostId, values, opts) {
   const n = values.length, slot = (f.x1 - f.x0) / n, bw = Math.max(2, Math.min(28, slot - 2));
   values.forEach((v, i) => {
     const cx = f.x0 + (i + 0.5) * slot, top = y(v);
-    const r = el("path", { d: roundTop(cx - bw / 2, top, bw, f.y0 - top, Math.min(4, bw / 2)), fill: "var(--s1)" }, f.svg);
+    const r = el("path", { d: roundTop(cx - bw / 2, top, bw, f.y0 - top, Math.min(4, bw / 2)), fill: opts.color }, f.svg);
     tip(r, `${opts.label(i)}: ${fmtNum(v)}`);
   });
   if (opts.xLabels) opts.xLabels.forEach((s, i) => text(f.svg, f.x0 + (i + 0.5) * slot, f.y0 + 16, s, { "text-anchor": "middle" }));
@@ -484,16 +528,16 @@ function roundRight(x, y, w, h, r) {
 function drawPm25() {
   const f = frame(document.getElementById("c-pm25"), 200, { l: 36, r: 12, t: 10, b: 26 });
   const y = yAxis(f, 0, 30, 3), x = xDates(f, 30);
-  linePath(f, x, y, W.pm25, "var(--s1)");
-  hoverDots(f, x, y, W.pm25, "var(--s1)", "PM2.5");
+  linePath(f, x, y, W.pm25, "var(--air)");
+  hoverDots(f, x, y, W.pm25, "PM2.5");
 }
 function drawEaqi() {
   const counts = BANDS.map(() => 0);
   W.eaqi.forEach((v) => counts[bandIndex(v)]++);
-  drawHBars("c-eaqi", BANDS.map((k, i) => [t("eaqi.band." + k), counts[i]]), { demo: false, max: 15, step: 5 });
+  drawHBars("c-eaqi", BANDS.map((k, i) => [t("eaqi.band." + k), counts[i]]), { demo: false, max: 15, step: 5, color: (i) => `var(--eaqi-${i + 1})` });
 }
 function drawLines() {
-  drawHBars("c-lines", LINES, { demo: true, max: 120, step: 40 });
+  drawHBars("c-lines", LINES, { demo: true, max: 120, step: 40, color: () => "var(--transport)" });
 }
 function drawHBars(hostId, rows, opts) {
   const host = document.getElementById(hostId);
@@ -509,7 +553,7 @@ function drawHBars(hostId, rows, opts) {
   rows.forEach(([name, v], i) => {
     const top = f.y1 + i * rowH + 4, h = rowH - 8;
     text(f.svg, f.x0 - 8, top + h / 2 + 4, name, { "text-anchor": "end", class: "direct" });
-    const b = el("path", { d: roundRight(x(0), top, x(v) - x(0), h, 4), fill: "var(--s1)" }, f.svg);
+    const b = el("path", { d: roundRight(x(0), top, x(v) - x(0), h, 4), fill: opts.color(i) }, f.svg);
     tip(b, `${name}: ${v}`);
     text(f.svg, x(v) + 5, top + h / 2 + 4, String(v));
   });
@@ -522,8 +566,8 @@ function drawDaily() {
   const f = frame(document.getElementById("c-daily"), 200, { l: 36, r: 12, t: 10, b: 26 });
   watermark(f);
   const y = yAxis(f, 0, 30, 3), x = xDates(f, 30);
-  linePath(f, x, y, DAILY, "var(--s1)");
-  hoverDots(f, x, y, DAILY, "var(--s1)", t("chart.transport_daily.axis"));
+  linePath(f, x, y, DAILY, "var(--transport)");
+  hoverDots(f, x, y, DAILY, t("chart.transport_daily.axis"));
 }
 function drawTrend() {
   const host = document.getElementById("c-trend");
@@ -541,7 +585,7 @@ function drawTrend() {
     const rate = s.m.map((m, i) => Math.round(((m + s.e[i]) / s.cap) * 100));
     const y = yAxis(f, 0, 100, 2, "");
     const x = (i) => f.x0 + (i / 29) * (f.x1 - f.x0);
-    linePath(f, x, y, rate, "var(--s1)");
+    linePath(f, x, y, rate, "var(--bike-mech)");
     text(f.svg, f.x0, f.y0 + 14, fmtDay(DATES[0]));
     text(f.svg, f.x1, f.y0 + 14, fmtDay(DATES[29]), { "text-anchor": "end" });
     rate.forEach((v, i) => { const g = el("rect", { x: x(i) - 3, y: f.y1, width: 6, height: f.y0 - f.y1, fill: "transparent" }, f.svg); tip(g, `${fmtDay(DATES[i])}: ${v}%`); });
@@ -562,8 +606,8 @@ function drawLatest() {
     const m = s.m[29], e = s.e[29], top = f.y1 + i * rowH + 5, h = rowH - 10;
     text(f.svg, f.x0 - 8, top + h / 2 + 4, t("bikes.station").replace("{x}", s.x), { "text-anchor": "end", class: "direct" });
     el("path", { d: roundRight(x(0), top, x(s.cap) - x(0), h, 4), fill: "var(--track)" }, f.svg);
-    const a = el("rect", { x: x(0), y: top, width: x(m) - x(0), height: h, fill: "var(--s1)" }, f.svg);
-    const b = el("path", { d: roundRight(x(m) + 2, top, x(m + e) - x(m) - 2, h, 4), fill: "var(--s2)" }, f.svg);
+    const a = el("rect", { x: x(0), y: top, width: x(m) - x(0), height: h, fill: "var(--bike-mech)" }, f.svg);
+    const b = el("path", { d: roundRight(x(m) + 2, top, x(m + e) - x(m) - 2, h, 4), fill: "var(--bike-ebike)" }, f.svg);
     const msg = `${t("bikes.station").replace("{x}", s.x)}\n${t("bikes.type.mechanical")}: ${m}\n${t("bikes.type.ebike")}: ${e}\n${t("bikes.empty_docks")}: ${s.cap - m - e}`;
     tip(a, msg); tip(b, msg);
     text(f.svg, x(s.cap) + 6, top + h / 2 + 4, `${m + e} / ${s.cap}`);
@@ -577,11 +621,11 @@ function applyStrings() {
 }
 function drawAll() {
   drawTemperature();
-  drawBars("c-precip", W.precip, { label: (i) => fmtDay(DATES[i]) });
+  drawBars("c-precip", W.precip, { color: "var(--precip)", label: (i) => fmtDay(DATES[i]) });
   drawPm25();
   drawEaqi();
   drawLines();
-  drawBars("c-weekday", WEEKDAY, { demo: true, label: (i) => weekdayNames()[i], xLabels: weekdayNames() });
+  drawBars("c-weekday", WEEKDAY, { demo: true, color: "var(--transport)", label: (i) => weekdayNames()[i], xLabels: weekdayNames() });
   drawDaily();
   drawTrend();
   drawLatest();
@@ -589,7 +633,6 @@ function drawAll() {
 function init() {
   const q = new URLSearchParams(location.search);
   if (STR[q.get("lang")]) lang = q.get("lang");
-  if (q.get("theme")) document.documentElement.dataset.theme = q.get("theme");
   document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; applyStrings(); drawAll(); }));
   applyStrings();
   drawAll();
