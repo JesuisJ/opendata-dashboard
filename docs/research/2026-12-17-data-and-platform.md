@@ -45,12 +45,12 @@
 
 공식 Models Overview와 Pricing 페이지 기준. 가격과 모델 목록은 시점에 따라 바뀌므로 구현 전 다시 확인한다.
 
-| 모델 | Model ID | 입력 / 출력 ($/MTok) | 기본 effort | 컨텍스트 / 최대 출력 |
-|---|---|---|---|---|
-| Claude Opus 5.5 | `claude-opus-5-5` | 4 / 20 | medium | 1M / 128K |
-| Claude Sonnet 5.5 | `claude-sonnet-5-5` | 2 / 10 | high | 1M / 128K |
-| Claude Haiku 5.5 | `claude-haiku-5-5` | 0.10 / 0.50 (10만 토큰 초과 시 0.50 / 2.50) | medium | 1M / 128K |
-| Claude Fable 5.2 | `claude-fable-5-2` | 8 / 40 | high | 1M / 128K |
+| 모델 | 입력 / 출력 ($/MTok) | 기본 effort | 컨텍스트 / 최대 출력 |
+|---|---|---|---|
+| Claude Opus 5.5 | 4 / 20 | medium | 1M / 128K |
+| Claude Sonnet 5.5 | 2 / 10 | high | 1M / 128K |
+| Claude Haiku 5.5 | 0.10 / 0.50 (10만 토큰 초과 시 0.50 / 2.50) | medium | 1M / 128K |
+| Claude Fable 5.2 | 8 / 40 | high | 1M / 128K |
 
 확인 출처: [Models overview](https://platform.claude.com/docs/en/about-claude/models/overview), [Pricing](https://platform.claude.com/docs/en/about-claude/pricing).
 
