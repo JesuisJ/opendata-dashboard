@@ -58,17 +58,19 @@
 
 | 항목 | 내용 | 확인 |
 |---|---|---|
-| 예약 실행 자동 중지 | 공개 저장소에서 60일 동안 활동이 없으면 예약 실행 자동 중지. 포크는 기본 비활성 | 검색 확인 (GitHub 문서 요약). 공식 원문은 열지 못함 |
-| 방지 방법 | 공식 옵션은 찾지 못함. 워크플로 재활성화, keepalive 커밋 등 우회 존재 | 검색 확인 |
-| Pages 한도 (soft) | 소스 1GB 권장, 사이트 1GB 이하, 월 대역폭 100GB, 빌드 시간당 10회 (커스텀 Actions 배포는 빌드 제한 없음), 배포 타임아웃 10분 | 검색 확인. 공식 원문은 열지 못함 |
-| 비공개 저장소 Pages | 무료 개인 계정은 불가. 필요한 플랜 (개인 Pro, 조직 Team, Enterprise Cloud)은 출처마다 설명이 달라 미확정 | 검색 확인. 확정 필요 |
+| 예약 실행 자동 중지 | "In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days." 포크된 공개 저장소는 예약 실행이 기본 비활성 | 공식 확인 ([Disable and enable workflows](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)) |
+| 방지 방법 | 공식 문서에는 예약 실행을 유지하는 옵션이 없음. 수동 재활성화, REST API로 재활성화, 저장소 활동 발생이 방법 | 공식 확인 (같은 문서) |
+| Pages 한도 | 소스 저장소 1GB 권장, 사이트 1GB 이하, 월 대역폭 100GB (soft limit), 빌드 시간당 10회 (soft limit, 커스텀 Actions 워크플로로 배포하면 미적용), 배포 타임아웃 10분 | 공식 확인 ([Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)) |
+| Pages 플랜 (무료) | 공개 저장소에서만 Pages 사용 가능 (GitHub Free) | 공식 확인 ([About GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages)) |
+| 비공개 저장소 Pages | GitHub Pro, Team, Enterprise Cloud, Enterprise Server의 공개·비공개 저장소에서 사용 가능. 무료 개인 계정은 공개 저장소만 가능. 단 "비공개 사이트"(읽기 권한자만 접근)는 조직 계정과 Enterprise Cloud가 필요 | 공식 확인 ([About GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), [GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans)) |
+
+이 프로젝트 영향: 저장소를 비공개로 두면 Pages 배포는 Pro 이상 개인 계정이 필요하다. 무료로 계속하려면 공개 전환이 필요하다. 공개 전환은 PO 결정 사항이다.
 
 ## 4. 미확인 항목 (구현 전 해결)
 
 1. Vélib' API 키 필요 여부 (PO가 PRIM 페이지에서 직접 확인)
 2. IDFM 쿼터 공식 수치 (PRIM 쿼터 페이지)
-3. GitHub 예약 실행 60일 규칙과 Pages 플랜 조건의 공식 원문 (`docs.github.com` 접근 허용 필요)
-4. Open-Meteo가 GitHub Actions 공유 IP에서 제한에 걸리는지 (구현 단계에서 테스트)
+3. Open-Meteo가 GitHub Actions 공유 IP에서 제한에 걸리는지 (구현 단계에서 테스트)
 
 ## 5. 관련 기록
 
