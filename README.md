@@ -18,8 +18,11 @@
 
 ## 문서
 
-- [초기 기획서](docs/INITIAL_PLAN.md)
-- [모델 비교 기록](docs/MODEL_COMPARISON.md)
+- [프로젝트 개요](context/project-overview.md)
+- [로드맵](context/roadmap.md)
+- [초기 기획서 (보관)](docs/archive/INITIAL_PLAN.md)
+- [모델 학습 로그](docs/learning-log/MODEL_LOG.md)
+- [작업 방식](context/work-style.md)
 - [AI 작업 지침](CLAUDE.md)
 
 ## 데이터 출처와 라이선스
