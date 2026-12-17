@@ -1,0 +1,49 @@
+"""Build the per-section structures of dashboard.json (schema_version 2)."""
+
+SCHEMA_VERSION = 2
+WEATHER_FIELDS = ("temp_max_c", "temp_min_c", "precip_mm", "pm25_mean", "eaqi_max")
+
+
+def build_city_view(city: dict, dates: list[str], rows: list[dict], summary: dict) -> dict:
+    by_date = {r["date"]: r for r in rows}
+    series = {f: [by_date.get(d, {}).get(f) for d in dates] for f in WEATHER_FIELDS}
+    return {"id": city["id"], "dates": dates, "series": series, "summary": summary}
+
+
+def build_weather_section(cities_views: list[dict], demo: bool) -> dict:
+    sources = ["demo-weather"] if demo else ["open-meteo-weather", "open-meteo-air-quality"]
+    return {"demo": demo, "sources": sources, "cities": cities_views}
+
+
+def build_transport_section(lines, dates, series, summary, demo: bool) -> dict:
+    return {
+        "demo": demo,
+        "source": "demo-transport" if demo else "idfm-prim",
+        "scope": "paris",
+        "dates": dates,
+        "lines": [{"id": x["id"], "mode": x["mode"], "code": x["code"]} for x in lines],
+        "series": series,
+        "summary": summary,
+    }
+
+
+def build_bikes_section(stations, dates, series, summary, demo: bool) -> dict:
+    return {
+        "demo": demo,
+        "source": "demo-bikes" if demo else "gbfs-velib",
+        "scope": "paris",
+        "snapshot": "daily",
+        "dates": dates,
+        "stations": [{"id": s["id"], "capacity": s["capacity"]} for s in stations],
+        "series": series,
+        "summary": summary,
+    }
+
+
+def build_dashboard(sections: dict, generated_at: str, window_days: int) -> dict:
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "generated_at": generated_at,
+        "window_days": window_days,
+        "sections": sections,
+    }

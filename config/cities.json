@@ -1,0 +1,7 @@
+[
+  {"id": "paris", "lat": 48.8566, "lon": 2.3522, "timezone": "Europe/Paris"},
+  {"id": "lyon", "lat": 45.764, "lon": 4.8357, "timezone": "Europe/Paris"},
+  {"id": "marseille", "lat": 43.2965, "lon": 5.3698, "timezone": "Europe/Paris"},
+  {"id": "seoul", "lat": 37.5665, "lon": 126.978, "timezone": "Asia/Seoul"},
+  {"id": "busan", "lat": 35.1796, "lon": 129.0756, "timezone": "Asia/Seoul"}
+]
