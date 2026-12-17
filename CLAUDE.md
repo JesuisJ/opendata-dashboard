@@ -60,9 +60,13 @@
 
 ```bash
 sh scripts/secret-scan.sh   # push 전 필수. CLEAN + 종료 코드 0 확인
+pip install pytest ruff     # 개발 도구 (런타임 의존성 0)
+ruff check .                # 린트
+ruff format --check .       # 포맷 검사
+pytest                      # 테스트 (네트워크 차단됨)
 ```
 
-개발 서버, 테스트, 빌드, 린트 명령은 스택 결정 후 추가한다.
+개발 서버와 빌드 명령은 해당 작업 구현 후 추가한다.
 
 ## 우리끼리 정한 규칙
 
