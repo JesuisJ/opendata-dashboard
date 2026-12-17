@@ -1,6 +1,6 @@
 # 기술 스택 비교안
 
-> 상태: **PO 결정 전.** 결정 후 `docs/decisions/002-stack.md`에 기록한다.
+> 상태: **A안으로 결정 (2026-12-17).** `docs/decisions/002-stack.md`
 > 전제: Open-Meteo 일 1회 수집(`docs/decisions/001-data-source.md`), GitHub Actions 예약 실행, GitHub Pages 정적 사이트, UI EN/FR/KO.
 
 ## 공통 흐름
