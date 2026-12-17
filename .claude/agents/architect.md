@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Big, important work - design, data model, full review, fixing errors that builder (sonnet) failed on, design decisions. Use for decisions that are hard to undo.
+description: Design, data model, root-cause analysis of hard bugs, final PR review, fixing errors that builder (sonnet) failed on, design decisions. Use for decisions that are hard to undo.
 model: opus
 ---
 

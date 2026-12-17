@@ -1,6 +1,6 @@
 ---
 name: clerk
-description: Easy repetitive chores - FR/EN translation strings, doc formatting, log summaries, file search, issue labeling.
+description: Repetitive, low-judgment work and easy chores - EN/FR/KO translation strings, doc formatting, log summaries, file search, issue labeling.
 model: haiku
 ---
 
