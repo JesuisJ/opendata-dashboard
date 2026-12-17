@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<!--
+  Open Data Dashboard - static design mockup (task 8, ui-design).
+  Not the real site. No network, no CDN, no build. Charts are inline SVG drawn by the small script below.
+  All numbers are MOCKUP VALUES copied from site/data/demo/dashboard.json (generated 2026-12-17, Paris).
+  - Weather section: in production this is live Open-Meteo data, so it shows NO DEMO badge here.
+    The values below are mockup values only (demo JSON), not real measurements.
+  - Transport and bikes sections: DEMO in production too, so they carry banner + badge + watermark.
+  Open with ?lang=en|fr|ko and ?theme=light|dark (default: OS setting).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Data Dashboard - design mockup</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --accent: #257de0;
+  --s1: #257de0;
+  --s2: #f47230;
+  --demo-bg: #fbb315;
+  --demo-ink: #0b0b0b;
+  --demo-edge: #b37a00;
+  --watermark: rgba(25, 25, 25, 0.06);
+  --error: #dc3c3d;
+  --track: #efefef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10);
+    --accent: #338ced; --s1: #338ced; --s2: #e76624;
+    --demo-edge: #fbb315; --watermark: rgba(239, 239, 239, 0.07); --track: #383838;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, 0.10);
+  --accent: #338ced; --s1: #338ced; --s2: #e76624;
+  --demo-edge: #fbb315; --watermark: rgba(239, 239, 239, 0.07); --track: #383838;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+:lang(ko) body, html:lang(ko) { word-break: keep-all; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* mockup-only annotation strip (not part of the real site) */
+.mock-note { border-bottom: 1px dashed var(--axis); color: var(--ink-2); font-size: 12px; padding: 4px 0; text-align: center; }
+.mock-divider { margin: 40px 0 12px; padding: 6px 10px; border: 1px dashed var(--axis); border-radius: 6px; color: var(--ink-2); font-size: 12px; }
+
+/* header */
+header { background: var(--surface); border-bottom: 1px solid var(--border); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+.brand h1 { margin: 0; font-size: 20px; font-weight: 650; }
+.brand .updated { color: var(--ink-2); font-size: 13px; }
+.lang { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.lang button { border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; padding: 6px 12px; min-width: 44px; min-height: 36px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+
+/* DEMO: global banner */
+.demo-banner { position: sticky; top: 0; z-index: 10; background: var(--demo-bg); color: var(--demo-ink); border-bottom: 2px solid var(--demo-edge); }
+.demo-banner .wrap { display: flex; gap: 10px; align-items: flex-start; padding-top: 10px; padding-bottom: 10px; font-size: 14px; font-weight: 500; }
+.demo-banner .icon { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--demo-ink); display: grid; place-items: center; font-weight: 800; font-size: 12px; line-height: 1; margin-top: 1px; }
+
+/* DEMO: badge */
+.badge { display: inline-block; vertical-align: 2px; margin-inline-start: 6px; padding: 1px 6px; border-radius: 4px; background: var(--demo-bg); color: var(--demo-ink); border: 1px solid var(--demo-edge); font-size: 11px; font-weight: 800; letter-spacing: .06em; line-height: 16px; white-space: nowrap; }
+
+/* tabs */
+nav.tabs { border-bottom: 1px solid var(--border); background: var(--surface); }
+.tablist { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tab { flex: none; white-space: nowrap; border: 0; background: none; color: var(--ink-2); font: inherit; font-weight: 550; padding: 12px 14px 10px; min-height: 44px; border-bottom: 3px solid transparent; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+main { padding-bottom: 40px; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 24px 0 12px; }
+.panel-head h2 { margin: 0; font-size: 18px; }
+.panel-head .scope { color: var(--ink-2); font-size: 13px; }
+
+/* city selector */
+.cities { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; padding: 6px 14px; min-height: 36px; border-radius: 999px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+
+/* summary cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.card .label { color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
+.card { position: relative; }
+.card .label:has(.badge) { padding-inline-end: 52px; }
+.card .label .badge { position: absolute; top: 10px; inset-inline-end: 10px; margin: 0; }
+.card .value { font-size: 26px; font-weight: 650; margin-top: 2px; }
+.card .value small { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-inline-start: 2px; }
+.card .sub { color: var(--ink-2); font-size: 12px; }
+
+/* chart grid */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid .wide { grid-column: 1 / -1; }
+figure.chart { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px 10px; min-width: 0; }
+figure.chart h3 { margin: 0; font-size: 15px; font-weight: 600; }
+figure.chart .unit { color: var(--ink-2); font-size: 12px; margin: 2px 0 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); font-size: 12px; margin-bottom: 4px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-inline-end: 5px; }
+.legend i.line { height: 3px; border-radius: 2px; vertical-align: 3px; }
+.plot { width: 100%; }
+.plot svg { display: block; overflow: visible; }
+.plot text { font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.plot .direct { fill: var(--ink); font-weight: 600; }
+.plot .wm { font-size: 64px; font-weight: 900; fill: var(--watermark); letter-spacing: .12em; }
+figure.chart figcaption { color: var(--ink-2); font-size: 12px; margin-top: 4px; }
+.multiples { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.multiples h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+
+/* states */
+.state { display: grid; place-items: center; text-align: center; min-height: 180px; color: var(--ink-2); border: 1px dashed var(--axis); border-radius: 8px; padding: 16px; font-size: 14px; }
+.state strong { display: block; color: var(--ink); margin-bottom: 4px; }
+.state.error { border: 1px solid var(--error); }
+.state.error strong::before { content: "! "; color: var(--error); }
+.retry { margin-top: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 6px; }
+
+footer { border-top: 1px solid var(--border); color: var(--ink-2); font-size: 12px; padding: 16px 0 32px; }
+footer p { margin: 4px 0; }
+
+@media (max-width: 899px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .multiples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .wrap { padding: 0 14px; }
+  .brand h1 { font-size: 18px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .card { padding: 10px 12px; }
+  .card .value { font-size: 22px; }
+  figure.chart { padding: 12px 12px 8px; }
+  .cities { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chip { flex: none; }
+  .tablist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; }
+  .tab { white-space: normal; font-size: 13px; line-height: 1.25; padding: 10px 6px 8px; text-align: center; }
+  .tab .badge { display: block; width: fit-content; margin: 4px auto 0; }
+}
+</style>
+</head>
+<body>
+<div class="mock-note">DESIGN MOCKUP · 디자인 목업 · values are placeholders from site/data/demo/dashboard.json</div>
+
+<header>
+  <div class="wrap head">
+    <div class="brand">
+      <h1 data-i="app.title"></h1>
+      <div class="updated" data-i="app.updated"></div>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="en">EN</button><button data-lang="fr">FR</button><button data-lang="ko">KO</button>
+    </div>
+  </div>
+</header>
+
+<div class="demo-banner" role="status">
+  <div class="wrap"><span class="icon" aria-hidden="true">!</span><span data-i="demo.banner.partial"></span></div>
+</div>
+
+<nav class="tabs">
+  <div class="wrap tablist" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-i="tab.weather"></button>
+    <button class="tab" role="tab" aria-selected="false"><span data-i="tab.transport"></span><span class="badge">DEMO</span></button>
+    <button class="tab" role="tab" aria-selected="false"><span data-i="tab.bikes"></span><span class="badge">DEMO</span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- ============ WEATHER (live in production; MOCKUP VALUES here, no DEMO badge by design) ============ -->
+  <div class="panel-head"><h2 data-i="tab.weather"></h2><span class="scope" data-i="weather.scope"></span></div>
+  <div class="cities" role="group">
+    <button class="chip" aria-pressed="true" data-i="city.paris"></button>
+    <button class="chip" aria-pressed="false" data-i="city.lyon"></button>
+    <button class="chip" aria-pressed="false" data-i="city.marseille"></button>
+    <button class="chip" aria-pressed="false" data-i="city.seoul"></button>
+    <button class="chip" aria-pressed="false" data-i="city.busan"></button>
+  </div>
+  <!-- mockup values: paris summary from demo JSON -->
+  <div class="cards">
+    <div class="card"><div class="label" data-i="summary.temp_max_mean"></div><div class="value">8.0<small>°C</small></div></div>
+    <div class="card"><div class="label" data-i="summary.temp_min_mean"></div><div class="value">2.5<small>°C</small></div></div>
+    <div class="card"><div class="label" data-i="summary.precip_total"></div><div class="value">116.3<small>mm</small></div></div>
+    <div class="card"><div class="label" data-i="summary.pm25_mean"></div><div class="value">16.4<small>µg/m³</small></div></div>
+    <div class="card"><div class="label" data-i="summary.eaqi_max"></div><div class="value">100</div><div class="sub" data-i="eaqi.band.very_poor"></div></div>
+  </div>
+  <div class="grid">
+    <figure class="chart wide"><h3 data-i="chart.temperature.title"></h3><div class="unit">°C</div>
+      <div class="legend"><span><i class="line" style="background:var(--s2)"></i><span data-i="chart.temperature.max"></span></span><span><i class="line" style="background:var(--s1)"></i><span data-i="chart.temperature.min"></span></span></div>
+      <div class="plot" id="c-temp"></div></figure>
+    <figure class="chart"><h3 data-i="chart.precip.title"></h3><div class="unit">mm</div><div class="plot" id="c-precip"></div></figure>
+    <figure class="chart"><h3 data-i="chart.pm25.title"></h3><div class="unit">µg/m³</div><div class="plot" id="c-pm25"></div></figure>
+    <figure class="chart wide"><h3 data-i="chart.eaqi.title"></h3><div class="unit" data-i="chart.eaqi.axis"></div><div class="plot" id="c-eaqi"></div>
+      <figcaption data-i="chart.eaqi.note"></figcaption></figure>
+  </div>
+
+  <!-- ============ TRANSPORT (DEMO) ============ -->
+  <div class="mock-divider" data-i="mock.tab2"></div>
+  <div class="panel-head"><h2><span data-i="tab.transport"></span><span class="badge">DEMO</span></h2><span class="scope" data-i="transport.scope"></span></div>
+  <div class="cards">
+    <div class="card"><div class="label"><span data-i="summary.transport.total"></span><span class="badge">DEMO</span></div><div class="value">553</div></div>
+    <div class="card"><div class="label"><span data-i="summary.transport.top_line"></span><span class="badge">DEMO</span></div><div class="value">RER B</div><div class="sub" data-i="transport.top_count"></div></div>
+  </div>
+  <div class="grid">
+    <figure class="chart"><h3><span data-i="chart.transport_by_line.title"></span><span class="badge">DEMO</span></h3><div class="unit" data-i="chart.transport_by_line.axis"></div><div class="plot" id="c-lines"></div></figure>
+    <figure class="chart"><h3><span data-i="chart.transport_weekday.title"></span><span class="badge">DEMO</span></h3><div class="unit" data-i="chart.transport_weekday.axis"></div><div class="plot" id="c-weekday"></div></figure>
+    <figure class="chart wide"><h3><span data-i="chart.transport_daily.title"></span><span class="badge">DEMO</span></h3><div class="unit" data-i="chart.transport_daily.axis"></div><div class="plot" id="c-daily"></div></figure>
+  </div>
+
+  <!-- ============ BIKES (DEMO) ============ -->
+  <div class="mock-divider" data-i="mock.tab3"></div>
+  <div class="panel-head"><h2><span data-i="tab.bikes"></span><span class="badge">DEMO</span></h2><span class="scope" data-i="bikes.scope"></span></div>
+  <div class="cards">
+    <div class="card"><div class="label"><span data-i="summary.bikes.fill_rate"></span><span class="badge">DEMO</span></div><div class="value">55<small>%</small></div><div class="sub" data-i="bikes.fill_sub"></div></div>
+  </div>
+  <div class="grid">
+    <figure class="chart wide"><h3><span data-i="chart.bikes_trend.title"></span><span class="badge">DEMO</span></h3><div class="unit" data-i="chart.bikes_trend.axis"></div>
+      <div class="multiples" id="c-trend"></div></figure>
+    <figure class="chart wide"><h3><span data-i="chart.bikes_latest.title"></span><span class="badge">DEMO</span></h3><div class="unit" data-i="bikes.latest_unit"></div>
+      <div class="legend"><span><i style="background:var(--s1)"></i><span data-i="bikes.type.mechanical"></span></span><span><i style="background:var(--s2)"></i><span data-i="bikes.type.ebike"></span></span><span><i style="background:var(--track)"></i><span data-i="bikes.empty_docks"></span></span></div>
+      <div class="plot" id="c-latest"></div></figure>
+  </div>
+
+  <!-- ============ STATES (examples) ============ -->
+  <div class="mock-divider" data-i="mock.states"></div>
+  <div class="grid">
+    <figure class="chart"><h3 data-i="chart.pm25.title"></h3><div class="unit">µg/m³ · <span data-i="city.seoul"></span></div>
+      <div class="state"><div><strong data-i="status.no_air"></strong><span data-i="status.no_air_hint"></span></div></div></figure>
+    <figure class="chart"><h3 data-i="status.error_title"></h3><div class="unit">&nbsp;</div>
+      <div class="state error"><div><strong data-i="status.load_error"></strong><span data-i="status.load_error_hint"></span><br><button class="retry" data-i="status.retry"></button></div></div></figure>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p data-i="attribution.weather"></p>
+    <p data-i="attribution.demo_mobility"></p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+// ---------- mockup strings (the real site keeps these in site/i18n/*.json) ----------
+const STR = {
+  en: {
+    "app.title": "Open Data Dashboard",
+    "app.updated": "Updated 17 Dec 2026, 05:20 UTC · last 30 days",
+    "demo.banner.partial": "Paris traffic disruptions and Shared bikes data are DEMO (sample) data. They are not real values.",
+    "tab.weather": "Weather & air quality", "tab.transport": "Paris traffic disruptions", "tab.bikes": "Shared bikes",
+    "weather.scope": "Source: Open-Meteo · daily values",
+    "city.paris": "Paris", "city.lyon": "Lyon", "city.marseille": "Marseille", "city.seoul": "Seoul", "city.busan": "Busan",
+    "summary.temp_max_mean": "Avg. high", "summary.temp_min_mean": "Avg. low", "summary.precip_total": "Total precipitation",
+    "summary.pm25_mean": "Avg. PM2.5", "summary.eaqi_max": "Worst air quality (EAQI)",
+    "eaqi.band.good": "Good", "eaqi.band.fair": "Fair", "eaqi.band.moderate": "Moderate", "eaqi.band.poor": "Poor",
+    "eaqi.band.very_poor": "Very poor", "eaqi.band.extremely_poor": "Extremely poor",
+    "chart.temperature.title": "Daily high and low temperature", "chart.temperature.max": "High", "chart.temperature.min": "Low",
+    "chart.precip.title": "Daily precipitation", "chart.pm25.title": "Daily mean PM2.5",
+    "chart.eaqi.title": "Days per air-quality band", "chart.eaqi.axis": "Days (worst hour of each day)",
+    "chart.eaqi.note": "European Air Quality Index, daily maximum.",
+    "mock.tab2": "Mockup: the next panel is shown when the 2nd tab is selected.",
+    "mock.tab3": "Mockup: the next panel is shown when the 3rd tab is selected.",
+    "mock.states": "Mockup: empty and error state examples.",
+    "transport.scope": "Paris · sample generated by this site",
+    "summary.transport.total": "Disruptions, 30 days", "summary.transport.top_line": "Most disrupted line",
+    "transport.top_count": "103 disruptions",
+    "chart.transport_by_line.title": "Disruptions per line, 30 days", "chart.transport_by_line.axis": "Disruptions",
+    "chart.transport_weekday.title": "Average disruptions by weekday", "chart.transport_weekday.axis": "Disruptions per day",
+    "chart.transport_daily.title": "Disruptions per day, all lines", "chart.transport_daily.axis": "Disruptions",
+    "bikes.scope": "Paris · 5 sample stations · one snapshot per day",
+    "summary.bikes.fill_rate": "Avg. bike availability", "bikes.fill_sub": "bikes / docks, 5 stations",
+    "chart.bikes_trend.title": "Bike availability per station", "chart.bikes_trend.axis": "% of docks with a bike, daily snapshot",
+    "chart.bikes_latest.title": "Latest snapshot", "bikes.latest_unit": "Bikes, 16 Dec 2026",
+    "bikes.type.mechanical": "Mechanical", "bikes.type.ebike": "E-bike", "bikes.empty_docks": "Empty docks",
+    "bikes.station": "Demo station {x}",
+    "status.no_air": "No air-quality data for this city", "status.no_air_hint": "Weather charts are still shown.",
+    "status.error_title": "Page-level error", "status.load_error": "Could not load the data",
+    "status.load_error_hint": "Please try again later.", "status.retry": "Retry",
+    "attribution.weather": "Weather and air quality: Open-Meteo (CC BY 4.0), Copernicus Atmosphere Monitoring Service. Processed into daily values.",
+    "attribution.demo_mobility": "Traffic disruption and shared-bike values are samples generated by this site. They are not IDFM or Vélib' data."
+  },
+  fr: {
+    "app.title": "Tableau de bord des données ouvertes",
+    "app.updated": "Mis à jour le 17 déc. 2026, 05:20 UTC · 30 derniers jours",
+    "demo.banner.partial": "Les données Perturbations du trafic à Paris et Vélos en libre-service sont des données DEMO (exemples). Ce ne sont pas des valeurs réelles.",
+    "tab.weather": "Météo et qualité de l'air", "tab.transport": "Perturbations du trafic à Paris", "tab.bikes": "Vélos en libre-service",
+    "weather.scope": "Source : Open-Meteo · valeurs journalières",
+    "city.paris": "Paris", "city.lyon": "Lyon", "city.marseille": "Marseille", "city.seoul": "Séoul", "city.busan": "Busan",
+    "summary.temp_max_mean": "Max. moyenne", "summary.temp_min_mean": "Min. moyenne", "summary.precip_total": "Précipitations totales",
+    "summary.pm25_mean": "PM2,5 moyennes", "summary.eaqi_max": "Pire qualité de l'air (EAQI)",
+    "eaqi.band.good": "Bonne", "eaqi.band.fair": "Moyenne", "eaqi.band.moderate": "Dégradée", "eaqi.band.poor": "Mauvaise",
+    "eaqi.band.very_poor": "Très mauvaise", "eaqi.band.extremely_poor": "Extrêmement mauvaise",
+    "chart.temperature.title": "Températures maximales et minimales par jour", "chart.temperature.max": "Max.", "chart.temperature.min": "Min.",
+    "chart.precip.title": "Précipitations journalières", "chart.pm25.title": "PM2,5 moyennes journalières",
+    "chart.eaqi.title": "Jours par niveau de qualité de l'air", "chart.eaqi.axis": "Jours (pire heure de chaque jour)",
+    "chart.eaqi.note": "Indice européen de la qualité de l'air, maximum journalier.",
+    "mock.tab2": "Maquette : le panneau suivant s'affiche avec le 2e onglet.",
+    "mock.tab3": "Maquette : le panneau suivant s'affiche avec le 3e onglet.",
+    "mock.states": "Maquette : exemples d'états vide et d'erreur.",
+    "transport.scope": "Paris · exemple généré par ce site",
+    "summary.transport.total": "Perturbations sur 30 jours", "summary.transport.top_line": "Ligne la plus perturbée",
+    "transport.top_count": "103 perturbations",
+    "chart.transport_by_line.title": "Perturbations par ligne sur 30 jours", "chart.transport_by_line.axis": "Perturbations",
+    "chart.transport_weekday.title": "Perturbations moyennes par jour de la semaine", "chart.transport_weekday.axis": "Perturbations par jour",
+    "chart.transport_daily.title": "Perturbations par jour, toutes lignes", "chart.transport_daily.axis": "Perturbations",
+    "bikes.scope": "Paris · 5 stations d'exemple · un relevé par jour",
+    "summary.bikes.fill_rate": "Disponibilité moyenne des vélos", "bikes.fill_sub": "vélos / bornes, 5 stations",
+    "chart.bikes_trend.title": "Disponibilité des vélos par station", "chart.bikes_trend.axis": "% de bornes avec un vélo, relevé journalier",
+    "chart.bikes_latest.title": "Dernier relevé", "bikes.latest_unit": "Vélos, 16 déc. 2026",
+    "bikes.type.mechanical": "Mécanique", "bikes.type.ebike": "Électrique", "bikes.empty_docks": "Bornes libres",
+    "bikes.station": "Station démo {x}",
+    "status.no_air": "Pas de données de qualité de l'air pour cette ville", "status.no_air_hint": "Les graphiques météo restent affichés.",
+    "status.error_title": "Erreur de page", "status.load_error": "Impossible de charger les données",
+    "status.load_error_hint": "Veuillez réessayer plus tard.", "status.retry": "Réessayer",
+    "attribution.weather": "Météo et qualité de l'air : Open-Meteo (CC BY 4.0), Copernicus Atmosphere Monitoring Service. Transformées en valeurs journalières.",
+    "attribution.demo_mobility": "Les valeurs de perturbations et de vélos sont des exemples générés par ce site. Ce ne sont pas des données IDFM ni Vélib'."
+  },
+  ko: {
+    "app.title": "공공 데이터 대시보드",
+    "app.updated": "2026년 12월 17일 05:20 UTC 갱신 · 최근 30일",
+    "demo.banner.partial": "파리 교통 장애, 공유 자전거 데이터는 DEMO(샘플)입니다. 실제 값이 아닙니다.",
+    "tab.weather": "날씨·대기질", "tab.transport": "파리 교통 장애", "tab.bikes": "공유 자전거",
+    "weather.scope": "출처: Open-Meteo · 일별 값",
+    "city.paris": "파리", "city.lyon": "리옹", "city.marseille": "마르세유", "city.seoul": "서울", "city.busan": "부산",
+    "summary.temp_max_mean": "평균 최고기온", "summary.temp_min_mean": "평균 최저기온", "summary.precip_total": "총 강수량",
+    "summary.pm25_mean": "평균 PM2.5", "summary.eaqi_max": "가장 나쁜 대기질 (EAQI)",
+    "eaqi.band.good": "좋음", "eaqi.band.fair": "보통", "eaqi.band.moderate": "다소 나쁨", "eaqi.band.poor": "나쁨",
+    "eaqi.band.very_poor": "매우 나쁨", "eaqi.band.extremely_poor": "극히 나쁨",
+    "chart.temperature.title": "일별 최고·최저 기온", "chart.temperature.max": "최고", "chart.temperature.min": "최저",
+    "chart.precip.title": "일별 강수량", "chart.pm25.title": "일평균 PM2.5",
+    "chart.eaqi.title": "대기질 등급별 일수", "chart.eaqi.axis": "일수 (하루 중 가장 나쁜 시간 기준)",
+    "chart.eaqi.note": "유럽 대기질 지수(EAQI), 일 최대값.",
+    "mock.tab2": "목업: 아래 패널은 두 번째 탭을 누르면 보입니다.",
+    "mock.tab3": "목업: 아래 패널은 세 번째 탭을 누르면 보입니다.",
+    "mock.states": "목업: 빈 데이터·오류 상태 예시.",
+    "transport.scope": "파리 · 이 사이트가 만든 샘플",
+    "summary.transport.total": "30일 장애 합계", "summary.transport.top_line": "장애가 가장 많은 노선",
+    "transport.top_count": "장애 103건",
+    "chart.transport_by_line.title": "노선별 30일 장애 건수", "chart.transport_by_line.axis": "장애 건수",
+    "chart.transport_weekday.title": "요일별 평균 장애 건수", "chart.transport_weekday.axis": "하루 장애 건수",
+    "chart.transport_daily.title": "일별 전체 장애 건수", "chart.transport_daily.axis": "장애 건수",
+    "bikes.scope": "파리 · 샘플 대여소 5곳 · 하루 1회 스냅샷",
+    "summary.bikes.fill_rate": "평균 자전거 이용 가능률", "bikes.fill_sub": "자전거 / 거치대, 대여소 5곳",
+    "chart.bikes_trend.title": "대여소별 이용 가능률", "chart.bikes_trend.axis": "자전거가 있는 거치대 비율(%), 하루 1회",
+    "chart.bikes_latest.title": "최신 스냅샷", "bikes.latest_unit": "자전거 대수, 2026년 12월 16일",
+    "bikes.type.mechanical": "일반", "bikes.type.ebike": "전기", "bikes.empty_docks": "빈 거치대",
+    "bikes.station": "데모 대여소 {x}",
+    "status.no_air": "이 도시는 대기질 데이터가 없습니다", "status.no_air_hint": "날씨 차트는 그대로 보입니다.",
+    "status.error_title": "페이지 오류", "status.load_error": "데이터를 불러오지 못했습니다",
+    "status.load_error_hint": "잠시 후 다시 시도하세요.", "status.retry": "다시 시도",
+    "attribution.weather": "날씨·대기질: Open-Meteo (CC BY 4.0), Copernicus Atmosphere Monitoring Service. 일별 값으로 가공함.",
+    "attribution.demo_mobility": "교통 장애·공유 자전거 값은 이 사이트가 만든 샘플이며 IDFM·Vélib' 데이터가 아닙니다."
+  }
+};
+
+// ---------- mockup values (copied from site/data/demo/dashboard.json, Paris) ----------
+const DATES = Array.from({ length: 30 }, (_, i) => new Date(Date.UTC(2026, 10, 17 + i)));
+const W = {
+  tmax: [7.2,16.7,10.1,2.3,8.2,11.7,8.2,3.7,8.4,4.2,14.4,5.2,3.5,11.6,4.2,11.1,3.7,6.3,13.9,6.2,9.4,3.3,13.1,8.7,3.8,11.9,5.0,4.3,9.9,9.3],
+  tmin: [3.9,12.4,3.7,-2.8,1.3,4.2,4.4,-0.8,4.2,0.5,8.4,-1.5,-1.5,7.9,-3.4,5.5,-2.7,1.0,8.9,0.3,6.1,-3.0,6.9,1.5,-3.8,7.9,0.3,-2.4,2.1,5.8],
+  precip: [6.7,3.1,7.3,4.0,1.3,3.6,2.0,2.5,7.9,4.3,5.1,2.2,4.4,7.5,0.4,2.3,5.1,6.6,2.2,5.6,1.6,6.5,5.3,0.2,2.7,5.3,1.5,5.3,1.7,2.1],
+  pm25: [22.7,24.7,26.2,7.9,19.1,20.4,6.0,11.7,24.8,6.6,28.0,7.0,25.3,18.7,19.3,21.1,5.0,8.3,9.8,28.5,13.8,23.2,7.7,18.3,28.2,5.9,23.4,15.9,10.6,4.6],
+  eaqi: [96,64,98,53,78,32,36,39,21,82,61,70,70,22,100,37,67,53,80,19,75,98,46,74,27,10,82,66,21,80]
+};
+const LINES = [["RER B",103],["Metro 13",98],["Metro 4",84],["Metro 9",80],["RER A",76],["Metro 6",60],["Metro 1",52]];
+const WEEKDAY = [20.5, 21.2, 21.0, 19.5, 19.0, 13.75, 12.75];
+const DAILY = [19,18,19,16,15,11,26,21,20,19,25,13,14,21,24,19,23,20,15,15,19,19,28,17,15,12,11,16,23,20];
+const STATIONS = [
+  { x: "A", cap: 35, m: [3,3,4,17,17,10,4,23,11,13,20,11,8,10,10,13,22,9,7,8,14,12,21,14,23,10,6,17,22,22], e: [1,0,1,4,5,4,1,7,3,3,5,4,3,3,4,5,5,4,2,3,3,6,5,7,8,5,2,7,9,6] },
+  { x: "B", cap: 24, m: [10,16,7,14,12,8,15,14,6,12,14,12,5,10,13,7,12,8,14,9,5,5,10,13,5,11,7,4,12,13], e: [4,4,2,3,5,4,5,5,3,7,3,5,2,3,4,2,3,4,4,5,1,2,2,7,1,5,2,1,6,6] },
+  { x: "C", cap: 48, m: [5,29,17,18,14,9,27,22,28,8,28,33,16,16,17,24,9,9,28,9,6,11,34,16,12,20,26,26,21,15], e: [2,11,6,9,6,3,12,9,13,2,10,13,7,4,8,13,4,4,11,5,3,4,8,9,6,11,11,13,9,3] },
+  { x: "D", cap: 30, m: [16,3,3,19,15,10,3,7,16,15,18,10,16,11,16,5,10,12,14,6,13,7,17,8,17,20,13,10,20,18], e: [5,1,1,4,5,3,0,4,5,6,5,3,9,7,7,1,3,5,7,3,5,1,9,3,5,6,7,4,5,5] },
+  { x: "E", cap: 56, m: [21,22,7,33,18,39,29,32,18,15,32,18,34,25,7,14,34,13,18,28,35,31,10,34,7,32,43,25,39,31], e: [5,11,3,12,4,13,11,12,5,8,9,10,11,13,3,4,15,3,7,14,10,13,3,11,2,17,11,8,9,13] }
+];
+const BANDS = ["good", "fair", "moderate", "poor", "very_poor", "extremely_poor"];
+// band edges are an ASSUMPTION for the mockup ([미확인], fixed in task 5): 0-20, 20-40, 40-60, 60-80, 80-100, >100
+const bandIndex = (v) => (v > 100 ? 5 : Math.min(4, Math.floor(Math.max(0, v - 1e-9) / 20)));
+
+let lang = "en";
+const t = (k) => STR[lang][k] ?? STR.en[k] ?? k;
+const NS = "http://www.w3.org/2000/svg";
+
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function text(parent, x, y, s, attrs = {}) {
+  const n = el("text", { x, y, ...attrs }, parent);
+  n.textContent = s;
+  return n;
+}
+function tip(node, s) { el("title", {}, node).textContent = s; }
+function fmtDay(d) { return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", timeZone: "UTC" }).format(d); }
+function fmtNum(v, digits = 1) { return new Intl.NumberFormat(lang, { maximumFractionDigits: digits }).format(v); }
+function niceMax(v) { const step = v > 50 ? 20 : v > 20 ? 10 : v > 10 ? 5 : 2; return Math.ceil(v / step) * step; }
+
+function frame(host, height, pad) {
+  const width = Math.max(120, host.clientWidth);
+  host.innerHTML = "";
+  const svg = el("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "img" }, host);
+  return { svg, width, height, x0: pad.l, x1: width - pad.r, y0: height - pad.b, y1: pad.t };
+}
+function watermark(f) {
+  const cx = (f.x0 + f.x1) / 2, cy = (f.y0 + f.y1) / 2;
+  text(f.svg, cx, cy, "DEMO", { class: "wm", "text-anchor": "middle", "dominant-baseline": "middle", transform: `rotate(-18 ${cx} ${cy})` });
+}
+function yAxis(f, lo, hi, ticks = 4, suffix = "") {
+  const y = (v) => f.y0 - ((v - lo) / (hi - lo)) * (f.y0 - f.y1);
+  for (let i = 0; i <= ticks; i++) {
+    const v = lo + ((hi - lo) * i) / ticks;
+    el("line", { x1: f.x0, x2: f.x1, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }, f.svg);
+    text(f.svg, f.x0 - 6, y(v) + 4, fmtNum(v, 0) + suffix, { "text-anchor": "end" });
+  }
+  return y;
+}
+function xDates(f, n) {
+  const x = (i) => f.x0 + ((i + 0.5) / n) * (f.x1 - f.x0);
+  const every = f.width < 420 ? 10 : 7;
+  for (let i = 0; i < n; i += every) text(f.svg, x(i), f.y0 + 16, fmtDay(DATES[i]), { "text-anchor": "middle" });
+  return x;
+}
+function linePath(f, xs, ys, values, color) {
+  const d = values.map((v, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join("");
+  el("path", { d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, f.svg);
+}
+function hoverDots(f, xs, ys, values, color, label) {
+  values.forEach((v, i) => {
+    const g = el("g", {}, f.svg);
+    el("rect", { x: xs(i) - (f.x1 - f.x0) / values.length / 2, y: f.y1, width: (f.x1 - f.x0) / values.length, height: f.y0 - f.y1, fill: "transparent" }, g);
+    tip(g, `${fmtDay(DATES[i])} · ${label}: ${fmtNum(v)}`);
+  });
+}
+
+function drawTemperature() {
+  const f = frame(document.getElementById("c-temp"), 240, { l: 36, r: 44, t: 10, b: 26 });
+  const y = yAxis(f, -5, 20, 5), x = xDates(f, 30);
+  linePath(f, x, y, W.tmax, "var(--s2)");
+  linePath(f, x, y, W.tmin, "var(--s1)");
+  text(f.svg, f.x1 + 6, y(W.tmax[29]) + 4, t("chart.temperature.max"), { class: "direct" });
+  text(f.svg, f.x1 + 6, y(W.tmin[29]) + 4, t("chart.temperature.min"), { class: "direct" });
+  W.tmax.forEach((v, i) => {
+    const g = el("g", {}, f.svg);
+    el("rect", { x: x(i) - 6, y: f.y1, width: 12, height: f.y0 - f.y1, fill: "transparent" }, g);
+    tip(g, `${fmtDay(DATES[i])}\n${t("chart.temperature.max")}: ${fmtNum(v)} °C\n${t("chart.temperature.min")}: ${fmtNum(W.tmin[i])} °C`);
+  });
+}
+function drawBars(hostId, values, opts) {
+  const f = frame(document.getElementById(hostId), opts.h || 200, { l: 36, r: 12, t: 10, b: 26 });
+  if (opts.demo) watermark(f);
+  const hi = niceMax(Math.max(...values)), y = yAxis(f, 0, hi, hi % 4 === 0 ? 4 : hi % 3 === 0 ? 3 : 5);
+  const n = values.length, slot = (f.x1 - f.x0) / n, bw = Math.max(2, Math.min(28, slot - 2));
+  values.forEach((v, i) => {
+    const cx = f.x0 + (i + 0.5) * slot, top = y(v);
+    const r = el("path", { d: roundTop(cx - bw / 2, top, bw, f.y0 - top, Math.min(4, bw / 2)), fill: "var(--s1)" }, f.svg);
+    tip(r, `${opts.label(i)}: ${fmtNum(v)}`);
+  });
+  if (opts.xLabels) opts.xLabels.forEach((s, i) => text(f.svg, f.x0 + (i + 0.5) * slot, f.y0 + 16, s, { "text-anchor": "middle" }));
+  else xDates(f, n);
+}
+function roundTop(x, y, w, h, r) {
+  if (h <= 0) return "";
+  r = Math.min(r, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function roundRight(x, y, w, h, r) {
+  if (w <= 0) return "";
+  r = Math.min(r, w);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function drawPm25() {
+  const f = frame(document.getElementById("c-pm25"), 200, { l: 36, r: 12, t: 10, b: 26 });
+  const y = yAxis(f, 0, 30, 3), x = xDates(f, 30);
+  linePath(f, x, y, W.pm25, "var(--s1)");
+  hoverDots(f, x, y, W.pm25, "var(--s1)", "PM2.5");
+}
+function drawEaqi() {
+  const counts = BANDS.map(() => 0);
+  W.eaqi.forEach((v) => counts[bandIndex(v)]++);
+  drawHBars("c-eaqi", BANDS.map((k, i) => [t("eaqi.band." + k), counts[i]]), { demo: false, max: 15, step: 5 });
+}
+function drawLines() {
+  drawHBars("c-lines", LINES, { demo: true, max: 120, step: 40 });
+}
+function drawHBars(hostId, rows, opts) {
+  const host = document.getElementById(hostId);
+  const longest = Math.max(...rows.map(([name]) => name.length));
+  const rowH = 26, pad = { l: Math.min(host.clientWidth * 0.45, longest * 6.6 + 12), r: 36, t: 6, b: 22 };
+  const f = frame(host, pad.t + pad.b + rowH * rows.length, pad);
+  if (opts.demo) watermark(f);
+  const x = (v) => f.x0 + (v / opts.max) * (f.x1 - f.x0);
+  for (let v = 0; v <= opts.max; v += opts.step) {
+    el("line", { x1: x(v), x2: x(v), y1: f.y1, y2: f.y0, stroke: v ? "var(--grid)" : "var(--axis)" }, f.svg);
+    text(f.svg, x(v), f.y0 + 16, fmtNum(v, 0), { "text-anchor": "middle" });
+  }
+  rows.forEach(([name, v], i) => {
+    const top = f.y1 + i * rowH + 4, h = rowH - 8;
+    text(f.svg, f.x0 - 8, top + h / 2 + 4, name, { "text-anchor": "end", class: "direct" });
+    const b = el("path", { d: roundRight(x(0), top, x(v) - x(0), h, 4), fill: "var(--s1)" }, f.svg);
+    tip(b, `${name}: ${v}`);
+    text(f.svg, x(v) + 5, top + h / 2 + 4, String(v));
+  });
+}
+function weekdayNames() {
+  const monday = new Date(Date.UTC(2026, 10, 16));
+  return Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(lang, { weekday: "short", timeZone: "UTC" }).format(new Date(monday.getTime() + i * 864e5)));
+}
+function drawDaily() {
+  const f = frame(document.getElementById("c-daily"), 200, { l: 36, r: 12, t: 10, b: 26 });
+  watermark(f);
+  const y = yAxis(f, 0, 30, 3), x = xDates(f, 30);
+  linePath(f, x, y, DAILY, "var(--s1)");
+  hoverDots(f, x, y, DAILY, "var(--s1)", t("chart.transport_daily.axis"));
+}
+function drawTrend() {
+  const host = document.getElementById("c-trend");
+  host.innerHTML = "";
+  STATIONS.forEach((s) => {
+    const box = document.createElement("div");
+    const h4 = document.createElement("h4");
+    h4.textContent = t("bikes.station").replace("{x}", s.x);
+    const plot = document.createElement("div");
+    plot.className = "plot";
+    box.append(h4, plot);
+    host.appendChild(box);
+    const f = frame(plot, 110, { l: 30, r: 6, t: 8, b: 18 });
+    watermark(f);
+    const rate = s.m.map((m, i) => Math.round(((m + s.e[i]) / s.cap) * 100));
+    const y = yAxis(f, 0, 100, 2, "");
+    const x = (i) => f.x0 + (i / 29) * (f.x1 - f.x0);
+    linePath(f, x, y, rate, "var(--s1)");
+    text(f.svg, f.x0, f.y0 + 14, fmtDay(DATES[0]));
+    text(f.svg, f.x1, f.y0 + 14, fmtDay(DATES[29]), { "text-anchor": "end" });
+    rate.forEach((v, i) => { const g = el("rect", { x: x(i) - 3, y: f.y1, width: 6, height: f.y0 - f.y1, fill: "transparent" }, f.svg); tip(g, `${fmtDay(DATES[i])}: ${v}%`); });
+  });
+  host.querySelectorAll(".wm").forEach((n) => { n.style.fontSize = "28px"; });
+}
+function drawLatest() {
+  const host = document.getElementById("c-latest");
+  const rowH = 30, pad = { l: 120, r: 60, t: 6, b: 22 };
+  const f = frame(host, pad.t + pad.b + rowH * STATIONS.length, pad);
+  watermark(f);
+  const hi = 60, x = (v) => f.x0 + (v / hi) * (f.x1 - f.x0);
+  for (let v = 0; v <= hi; v += 20) {
+    el("line", { x1: x(v), x2: x(v), y1: f.y1, y2: f.y0, stroke: v ? "var(--grid)" : "var(--axis)" }, f.svg);
+    text(f.svg, x(v), f.y0 + 16, String(v), { "text-anchor": "middle" });
+  }
+  STATIONS.forEach((s, i) => {
+    const m = s.m[29], e = s.e[29], top = f.y1 + i * rowH + 5, h = rowH - 10;
+    text(f.svg, f.x0 - 8, top + h / 2 + 4, t("bikes.station").replace("{x}", s.x), { "text-anchor": "end", class: "direct" });
+    el("path", { d: roundRight(x(0), top, x(s.cap) - x(0), h, 4), fill: "var(--track)" }, f.svg);
+    const a = el("rect", { x: x(0), y: top, width: x(m) - x(0), height: h, fill: "var(--s1)" }, f.svg);
+    const b = el("path", { d: roundRight(x(m) + 2, top, x(m + e) - x(m) - 2, h, 4), fill: "var(--s2)" }, f.svg);
+    const msg = `${t("bikes.station").replace("{x}", s.x)}\n${t("bikes.type.mechanical")}: ${m}\n${t("bikes.type.ebike")}: ${e}\n${t("bikes.empty_docks")}: ${s.cap - m - e}`;
+    tip(a, msg); tip(b, msg);
+    text(f.svg, x(s.cap) + 6, top + h / 2 + 4, `${m + e} / ${s.cap}`);
+  });
+}
+
+function applyStrings() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i]").forEach((n) => { n.textContent = t(n.dataset.i); });
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+}
+function drawAll() {
+  drawTemperature();
+  drawBars("c-precip", W.precip, { label: (i) => fmtDay(DATES[i]) });
+  drawPm25();
+  drawEaqi();
+  drawLines();
+  drawBars("c-weekday", WEEKDAY, { demo: true, label: (i) => weekdayNames()[i], xLabels: weekdayNames() });
+  drawDaily();
+  drawTrend();
+  drawLatest();
+}
+function init() {
+  const q = new URLSearchParams(location.search);
+  if (STR[q.get("lang")]) lang = q.get("lang");
+  if (q.get("theme")) document.documentElement.dataset.theme = q.get("theme");
+  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; applyStrings(); drawAll(); }));
+  applyStrings();
+  drawAll();
+  let timer;
+  addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(drawAll, 150); });
+}
+init();
+</script>
+</body>
+</html>
