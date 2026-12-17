@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Open Data Dashboard - static design mockup (task 8, ui-design, rev. 2: dark only + icons).
+  Open Data Dashboard - static design mockup (task 8, ui-design, rev. 3: muted 4-hue palette, gradient bars, softer DEMO banner).
   Not the real site. No network, no CDN, no build. Charts and icons are inline SVG.
   All numbers are MOCKUP VALUES copied from site/data/demo/dashboard.json (generated 2026-12-17, Paris).
   - Weather section: in production this is live Open-Meteo data, so it shows NO DEMO badge here.
@@ -24,25 +24,31 @@
   --ink: #dee5ed;
   --ink-2: #a1acb9;
   --ink-3: #6b7681;         /* disabled / no value */
-  --grid: #242c36;
-  --axis: #3e4956;
-  --track: #2a323d;
-  --border: rgba(222, 229, 237, 0.10);
-  --accent: #338ced;
-  --error: #eb6263;
-  /* categorical hues (dark steps, validated on --surface) */
-  --c-blue: #338ced; --c-orange: #e76624; --c-aqua: #00a888;
-  --c-magenta: #e24d8b; --c-green: #0aac23; --c-violet: #9887ef;
+  --grid: #1d242c;          /* recessive: barely above --surface */
+  --axis: #2e3743;
+  --track: #222a33;
+  --border: rgba(222, 229, 237, 0.08);
+  --accent: #6aa2e1;
+  --error: #e07a7a;
+  /* one harmonious set: OKLCH L 0.66-0.70, C 0.10-0.11 (muted, equal weight). Hue = 252 / 55 / 292 / 178 */
+  --c-blue: #6aa2e1;        /* slate blue (base) */
+  --c-coral: #d18c5d;       /* apricot (warm accent) */
+  --c-lavender: #9a8bd7;    /* lavender (air) */
+  --c-teal: #3ea692;        /* sea teal (bikes) */
+  --c-teal-2: #8ed5c4;      /* teal, light step (2nd stack segment) */
+  /* soft steps: same hue, L 0.55-0.60, C 0.05-0.06. Used for the non-highlighted bars */
+  --c-blue-soft: #5b7797; --c-coral-soft: #9c766c; --c-lavender-soft: #726d8d; --c-teal-soft: #547e74;
   /* roles */
-  --sec-weather: var(--c-blue); --sec-transport: var(--c-magenta); --sec-bikes: var(--c-green);
-  --temp-max: var(--c-orange); --temp-min: var(--c-blue); --precip: var(--c-aqua);
-  --air: var(--c-violet); --transport: var(--c-magenta);
-  --bike-mech: var(--c-green); --bike-ebike: var(--c-violet);
-  /* EAQI ordinal ramp, one hue (violet), dim = good -> bright = extremely poor */
-  --eaqi-1: #673ba2; --eaqi-2: #7c58b3; --eaqi-3: #9274c3; --eaqi-4: #a890d4; --eaqi-5: #bface4; --eaqi-6: #d7c9f3;
-  /* DEMO only */
-  --demo-bg: #fbb315; --demo-ink: #0b0f14; --demo-edge: #fbb315;
-  --watermark: rgba(251, 179, 21, 0.12);
+  --sec-weather: var(--c-blue); --sec-transport: var(--c-coral); --sec-bikes: var(--c-teal);
+  --temp-max: var(--c-coral); --temp-min: var(--c-blue); --precip: var(--c-blue); --precip-soft: var(--c-blue-soft);
+  --air: var(--c-lavender); --transport: var(--c-coral); --transport-soft: var(--c-coral-soft);
+  --bike-mech: var(--c-teal); --bike-ebike: var(--c-teal-2);
+  /* EAQI ordinal ramp, one hue (lavender 292), dim = good -> bright = extremely poor */
+  --eaqi-1: #574988; --eaqi-2: #6d5fa3; --eaqi-3: #8577bd; --eaqi-4: #9c90d4; --eaqi-5: #b8aeea; --eaqi-6: #d4cef9;
+  /* DEMO only (amber, never a data color) */
+  --demo: #eab358; --demo-ink: #1a1408;
+  --demo-banner-bg: #211c12; --demo-banner-edge: rgba(234, 179, 88, 0.45);
+  --watermark: rgba(234, 179, 88, 0.11);
 }
 * { box-sizing: border-box; }
 body {
@@ -69,15 +75,16 @@ header { background: var(--page); border-bottom: 1px solid var(--border); }
 .lang-wrap { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
 .lang { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
 .lang button { border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; padding: 6px 12px; min-width: 44px; min-height: 36px; cursor: pointer; }
-.lang button[aria-pressed="true"] { background: rgba(51, 140, 237, 0.18); color: var(--ink); font-weight: 650; box-shadow: inset 0 -2px 0 var(--accent); }
+.lang button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--ink); font-weight: 650; box-shadow: inset 0 -2px 0 var(--accent); }
 
 /* DEMO: global banner */
-.demo-banner { position: sticky; top: 0; z-index: 10; background: var(--demo-bg); color: var(--demo-ink); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
-.demo-banner .wrap { display: flex; gap: 10px; align-items: flex-start; padding-top: 10px; padding-bottom: 10px; font-size: 14px; font-weight: 550; }
-.demo-banner .ico { margin-top: 0; vertical-align: 0; }
+.demo-banner { position: sticky; top: 0; z-index: 10; background: var(--demo-banner-bg); color: var(--ink); border-top: 1px solid var(--demo-banner-edge); border-bottom: 1px solid var(--demo-banner-edge); box-shadow: inset 4px 0 0 var(--demo), 0 6px 14px rgba(0, 0, 0, 0.35); }
+.demo-banner .wrap { display: flex; gap: 10px; align-items: flex-start; padding-top: 9px; padding-bottom: 9px; font-size: 14px; font-weight: 500; }
+.demo-banner .ico { margin-top: 0; vertical-align: 0; color: var(--demo); }
+.demo-banner .badge { margin: 1px 0 0; flex: none; }
 
 /* DEMO: badge */
-.badge { display: inline-flex; align-items: center; gap: 3px; vertical-align: 2px; margin-inline-start: 6px; padding: 1px 6px; border-radius: 4px; background: var(--demo-bg); color: var(--demo-ink); border: 1px solid var(--demo-edge); font-size: 11px; font-weight: 800; letter-spacing: .06em; line-height: 16px; white-space: nowrap; }
+.badge { display: inline-flex; align-items: center; gap: 3px; vertical-align: 2px; margin-inline-start: 6px; padding: 1px 6px; border-radius: 4px; background: var(--demo); color: var(--demo-ink); border: 1px solid var(--demo); font-size: 11px; font-weight: 800; letter-spacing: .06em; line-height: 16px; white-space: nowrap; }
 .badge .ico { width: 11px; height: 11px; stroke-width: 2.6; vertical-align: 0; }
 
 /* tabs */
@@ -101,7 +108,7 @@ main { padding-bottom: 40px; }
 .cities { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
 .cities > .ico { color: var(--ink-2); }
 .chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 14px; padding: 6px 14px; min-height: 36px; border-radius: 999px; cursor: pointer; }
-.chip[aria-pressed="true"] { background: rgba(51, 140, 237, 0.18); color: var(--ink); border-color: var(--accent); font-weight: 600; }
+.chip[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--ink); border-color: var(--accent); font-weight: 600; }
 
 /* summary cards */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -205,7 +212,7 @@ footer .ico { margin-top: 1px; vertical-align: 0; }
 </header>
 
 <div class="demo-banner" role="status">
-  <div class="wrap"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span data-i="demo.banner.partial"></span></div>
+  <div class="wrap"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg><span class="badge">DEMO</span><span data-i="demo.banner.partial"></span></div>
 </div>
 
 <nav class="tabs">
@@ -477,9 +484,27 @@ function xDates(f, n) {
   for (let i = 0; i < n; i += every) text(f.svg, x(i), f.y0 + 16, fmtDay(DATES[i]), { "text-anchor": "middle" });
   return x;
 }
+let gradSeq = 0;
+// soft fill: one hue, opacity fades from the data end (a) to the baseline end (b)
+function gradient(f, color, a, b, horizontal = false) {
+  const id = `g${++gradSeq}`;
+  const g = el("linearGradient", { id, x1: 0, y1: 0, x2: horizontal ? 1 : 0, y2: horizontal ? 0 : 1 }, el("defs", {}, f.svg));
+  const [first, last] = horizontal ? [b, a] : [a, b];
+  el("stop", { offset: 0, style: `stop-color:${color};stop-opacity:${first}` }, g);
+  el("stop", { offset: 1, style: `stop-color:${color};stop-opacity:${last}` }, g);
+  return `url(#${id})`;
+}
 function linePath(f, xs, ys, values, color) {
   const d = values.map((v, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join("");
   el("path", { d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, f.svg);
+}
+function areaPath(f, xs, ys, values, color) {
+  const top = values.map((v, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join("");
+  const d = `${top}L${xs(values.length - 1).toFixed(1)},${f.y0}L${xs(0).toFixed(1)},${f.y0}Z`;
+  el("path", { d, fill: gradient(f, color, 0.22, 0), stroke: "none" }, f.svg);
+}
+function endDot(f, x, y, color) {
+  el("circle", { cx: x, cy: y, r: 4, fill: color, stroke: "var(--surface)", "stroke-width": 2 }, f.svg);
 }
 function hoverDots(f, xs, ys, values, label) {
   values.forEach((v, i) => {
@@ -494,6 +519,8 @@ function drawTemperature() {
   const y = yAxis(f, -5, 20, 5), x = xDates(f, 30);
   linePath(f, x, y, W.tmax, "var(--temp-max)");
   linePath(f, x, y, W.tmin, "var(--temp-min)");
+  endDot(f, x(29), y(W.tmax[29]), "var(--temp-max)");
+  endDot(f, x(29), y(W.tmin[29]), "var(--temp-min)");
   text(f.svg, f.x1 + 6, y(W.tmax[29]) + 4, t("chart.temperature.max"), { class: "direct" });
   text(f.svg, f.x1 + 6, y(W.tmin[29]) + 4, t("chart.temperature.min"), { class: "direct" });
   W.tmax.forEach((v, i) => {
@@ -507,11 +534,14 @@ function drawBars(hostId, values, opts) {
   if (opts.demo) watermark(f);
   const hi = niceMax(Math.max(...values)), y = yAxis(f, 0, hi, hi % 4 === 0 ? 4 : hi % 3 === 0 ? 3 : 5);
   const n = values.length, slot = (f.x1 - f.x0) / n, bw = Math.max(2, Math.min(28, slot - 2));
+  const peak = values.indexOf(Math.max(...values));
+  const soft = gradient(f, opts.soft, 0.9, 0.45), strong = gradient(f, opts.color, 1, 0.7);
   values.forEach((v, i) => {
     const cx = f.x0 + (i + 0.5) * slot, top = y(v);
-    const r = el("path", { d: roundTop(cx - bw / 2, top, bw, f.y0 - top, Math.min(4, bw / 2)), fill: opts.color }, f.svg);
+    const r = el("path", { d: roundTop(cx - bw / 2, top, bw, f.y0 - top, Math.min(4, bw / 2)), fill: i === peak ? strong : soft }, f.svg);
     tip(r, `${opts.label(i)}: ${fmtNum(v)}`);
   });
+  text(f.svg, f.x0 + (peak + 0.5) * slot, y(values[peak]) - 6, fmtNum(values[peak]), { "text-anchor": "middle", class: "direct" });
   if (opts.xLabels) opts.xLabels.forEach((s, i) => text(f.svg, f.x0 + (i + 0.5) * slot, f.y0 + 16, s, { "text-anchor": "middle" }));
   else xDates(f, n);
 }
@@ -528,16 +558,18 @@ function roundRight(x, y, w, h, r) {
 function drawPm25() {
   const f = frame(document.getElementById("c-pm25"), 200, { l: 36, r: 12, t: 10, b: 26 });
   const y = yAxis(f, 0, 30, 3), x = xDates(f, 30);
+  areaPath(f, x, y, W.pm25, "var(--air)");
   linePath(f, x, y, W.pm25, "var(--air)");
+  endDot(f, x(29), y(W.pm25[29]), "var(--air)");
   hoverDots(f, x, y, W.pm25, "PM2.5");
 }
 function drawEaqi() {
   const counts = BANDS.map(() => 0);
   W.eaqi.forEach((v) => counts[bandIndex(v)]++);
-  drawHBars("c-eaqi", BANDS.map((k, i) => [t("eaqi.band." + k), counts[i]]), { demo: false, max: 15, step: 5, color: (i) => `var(--eaqi-${i + 1})` });
+  drawHBars("c-eaqi", BANDS.map((k, i) => [t("eaqi.band." + k), counts[i]]), { demo: false, max: 15, step: 5, color: (i) => `var(--eaqi-${i + 1})`, solid: true });
 }
 function drawLines() {
-  drawHBars("c-lines", LINES, { demo: true, max: 120, step: 40, color: () => "var(--transport)" });
+  drawHBars("c-lines", LINES, { demo: true, max: 120, step: 40, color: () => "var(--transport)", soft: "var(--transport-soft)", peak: 0 });
 }
 function drawHBars(hostId, rows, opts) {
   const host = document.getElementById(hostId);
@@ -553,9 +585,10 @@ function drawHBars(hostId, rows, opts) {
   rows.forEach(([name, v], i) => {
     const top = f.y1 + i * rowH + 4, h = rowH - 8;
     text(f.svg, f.x0 - 8, top + h / 2 + 4, name, { "text-anchor": "end", class: "direct" });
-    const b = el("path", { d: roundRight(x(0), top, x(v) - x(0), h, 4), fill: opts.color(i) }, f.svg);
+    const fill = opts.solid ? opts.color(i) : (i === opts.peak ? gradient(f, opts.color(i), 1, 0.7, true) : gradient(f, opts.soft, 0.9, 0.45, true));
+    const b = el("path", { d: roundRight(x(0), top, x(v) - x(0), h, 4), fill }, f.svg);
     tip(b, `${name}: ${v}`);
-    text(f.svg, x(v) + 5, top + h / 2 + 4, String(v));
+    text(f.svg, x(v) + 5, top + h / 2 + 4, String(v), i === opts.peak ? { class: "direct" } : {});
   });
 }
 function weekdayNames() {
@@ -566,7 +599,9 @@ function drawDaily() {
   const f = frame(document.getElementById("c-daily"), 200, { l: 36, r: 12, t: 10, b: 26 });
   watermark(f);
   const y = yAxis(f, 0, 30, 3), x = xDates(f, 30);
+  areaPath(f, x, y, DAILY, "var(--transport)");
   linePath(f, x, y, DAILY, "var(--transport)");
+  endDot(f, x(29), y(DAILY[29]), "var(--transport)");
   hoverDots(f, x, y, DAILY, t("chart.transport_daily.axis"));
 }
 function drawTrend() {
@@ -585,7 +620,9 @@ function drawTrend() {
     const rate = s.m.map((m, i) => Math.round(((m + s.e[i]) / s.cap) * 100));
     const y = yAxis(f, 0, 100, 2, "");
     const x = (i) => f.x0 + (i / 29) * (f.x1 - f.x0);
+    areaPath(f, x, y, rate, "var(--bike-mech)");
     linePath(f, x, y, rate, "var(--bike-mech)");
+    endDot(f, x(29), y(rate[29]), "var(--bike-mech)");
     text(f.svg, f.x0, f.y0 + 14, fmtDay(DATES[0]));
     text(f.svg, f.x1, f.y0 + 14, fmtDay(DATES[29]), { "text-anchor": "end" });
     rate.forEach((v, i) => { const g = el("rect", { x: x(i) - 3, y: f.y1, width: 6, height: f.y0 - f.y1, fill: "transparent" }, f.svg); tip(g, `${fmtDay(DATES[i])}: ${v}%`); });
@@ -621,11 +658,11 @@ function applyStrings() {
 }
 function drawAll() {
   drawTemperature();
-  drawBars("c-precip", W.precip, { color: "var(--precip)", label: (i) => fmtDay(DATES[i]) });
+  drawBars("c-precip", W.precip, { color: "var(--precip)", soft: "var(--precip-soft)", label: (i) => fmtDay(DATES[i]) });
   drawPm25();
   drawEaqi();
   drawLines();
-  drawBars("c-weekday", WEEKDAY, { demo: true, color: "var(--transport)", label: (i) => weekdayNames()[i], xLabels: weekdayNames() });
+  drawBars("c-weekday", WEEKDAY, { demo: true, color: "var(--transport)", soft: "var(--transport-soft)", label: (i) => weekdayNames()[i], xLabels: weekdayNames() });
   drawDaily();
   drawTrend();
   drawLatest();
