@@ -2,7 +2,18 @@
 
 > 출처: docs/archive/INITIAL_PLAN.md 5절
 
-상태: PO 결정 전
+상태: 1차 소스 결정 (날씨·대기질: Open-Meteo, 2026-12-17). 결정 기록은 `docs/decisions/001-data-source.md`.
+
+## 조사 결과 (2026-12-17)
+
+| 후보 | 키 필요 | 라이선스·조건 | 상태 |
+|---|---|---|---|
+| Open-Meteo 날씨 | 불필요 (실제 호출 확인) | CC BY 4.0. 무료는 비상업만, 일 10,000회 | **1차 채택** |
+| Open-Meteo 대기질 (EAQI, PM2.5) | 불필요 (실제 호출 확인) | CC BY 4.0 + CAMS 출처 표기 | **1차 채택** |
+| IDFM 교통 장애 (PRIM) | 필요 (계정 + API 키) | Mobility License (API), Open License (정적 데이터) | 보류. 키 필요 |
+| Vélib' (GBFS) | PRIM 경유 시 계정 필요. data.gouv의 GBFS 파일은 키 없이 열리는지 미확인 | Licence Ouverte (PRIM 페이지 기준) | 보류. 직접 확인 필요 |
+
+상세: `docs/decisions/001-data-source.md`
 
 ## 5. 데이터 주제 (PO 결정 필요)
 
