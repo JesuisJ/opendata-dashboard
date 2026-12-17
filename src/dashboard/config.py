@@ -46,3 +46,7 @@ def load_stations(path: Path) -> list[dict]:
         if not isinstance(s["capacity"], int) or s["capacity"] <= 0:
             raise ValueError(f"stations: invalid capacity for {s['id']}")
     return stations
+
+
+def load_cities(path: Path) -> list[dict]:
+    return _check_items(_read_json(path), {"id", "lat", "lon", "timezone"}, "cities")
