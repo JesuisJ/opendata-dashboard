@@ -26,3 +26,9 @@ node_modules/
 dist/
 __pycache__/
 .venv/
+
+# Build output (generated, never commit)
+build/
+_site/
+.pytest_cache/
+.ruff_cache/

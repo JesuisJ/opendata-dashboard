@@ -1,0 +1,9 @@
+[
+  {"id": "metro-1", "mode": "metro", "code": "1"},
+  {"id": "metro-4", "mode": "metro", "code": "4"},
+  {"id": "metro-6", "mode": "metro", "code": "6"},
+  {"id": "metro-9", "mode": "metro", "code": "9"},
+  {"id": "metro-13", "mode": "metro", "code": "13"},
+  {"id": "rer-a", "mode": "rer", "code": "A"},
+  {"id": "rer-b", "mode": "rer", "code": "B"}
+]
