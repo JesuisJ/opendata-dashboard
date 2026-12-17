@@ -1,0 +1,28 @@
+# Secrets & personal data (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+*.local.json
+personal/
+logs/
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Build output
+node_modules/
+dist/
+__pycache__/
+.venv/
