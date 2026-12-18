@@ -1,5 +1,6 @@
 """HTTP GET with retries. Knows nothing about any specific API."""
 
+import http.client
 import json
 import sys
 import time
@@ -49,23 +50,35 @@ def _header(headers: dict, name: str) -> str | None:
     return None
 
 
-def _log_retry(attempt: int, max_attempts: int, status: int, wait: float, url: str) -> None:
-    """Print one retry line to stderr (status 0 = connection error)."""
+def _log_retry(
+    attempt: int, max_attempts: int, status: int, wait: float, url: str, reason: str = ""
+) -> None:
+    """Print one retry line to stderr (status 0 = connection error, reason says why)."""
+    suffix = f" reason={reason}" if reason else ""
     print(
-        f"retry {attempt}/{max_attempts - 1} status={status} wait={wait}s url={url}",
+        f"retry {attempt}/{max_attempts - 1} status={status} wait={wait}s url={url}{suffix}",
         file=sys.stderr,
     )
+
+
+def _describe_error(error: Exception) -> str:
+    """Short 'ClassName: message' text for a connection error, on one line."""
+    text = f"{type(error).__name__}: {error}"
+    return " ".join(text.split())[:200]
 
 
 def get_json(url: str, *, opener=None, sleep=time.sleep, max_attempts: int = 3) -> dict:
     """GET a JSON object. Retry 429/5xx/connection errors; other 4xx fail at once."""
     if opener is None:
         opener = urllib.request.urlopen  # looked up at call time, so tests can block it
+    reason = ""
     for attempt in range(1, max_attempts + 1):
+        reason = ""
         try:
             status, headers, body = request_once(url, opener)
-        except OSError as error:  # URLError and timeouts
-            status, headers, body = 0, {}, str(error).encode()
+        except (OSError, http.client.HTTPException) as error:  # URLError, timeouts, cut replies
+            status, headers, body = 0, {}, b""
+            reason = _describe_error(error)
         if status == 200:
             return json.loads(body)
         if status != 0 and not _is_retryable(status):
@@ -74,7 +87,7 @@ def get_json(url: str, *, opener=None, sleep=time.sleep, max_attempts: int = 3) 
             break
         retry_after = parse_retry_after(_header(headers, "Retry-After"))
         wait = compute_wait(attempt, retry_after)
-        _log_retry(attempt, max_attempts, status, wait, url)
+        _log_retry(attempt, max_attempts, status, wait, url, reason)
         sleep(wait)
     raise RuntimeError(
         f"Request failed after {max_attempts} attempts (last status {status}) for {url}"
