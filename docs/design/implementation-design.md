@@ -301,7 +301,7 @@ v1과 같음. 요약:
 
 - 첫 화면은 `#weather` (실데이터). URL 해시로 탭을 기억한다.
 - 요일 이름은 `Intl.DateTimeFormat(lang, { weekday: "short" })`로 만든다 (번역 파일에 넣지 않음).
-- 탭 이름에 "Vélib'"를 쓰지 않고 "공유 자전거"로 쓴다. 실데이터 전환 전까지 실제 서비스 데이터로 오해받지 않게 한다.
+- 탭 이름에 "Vélib'"를 쓰지 않고 "공유 자전거"로 쓴다. 실데이터 전환 전까지 실제 서비스 데이터로 오해받지 않게 한다. → 실데이터 전환 후 014 결정: 실데이터일 때만 "Vélib'"를 넣는다 (`tab.bikes_live`), DEMO는 "공유 자전거" 유지.
 
 ### 6-2. DEMO 표시 규칙 (결정: 전역 배너 + 소스별 배지 + 워터마크, 셋 다)
 
@@ -411,7 +411,7 @@ pages.yml (schedule + 수동 실행) : ruff → pytest → 수집·빌드(_site/
 5. `sources.py`의 `live` 분기 구현, `config/sources.json`을 `live`로. `demo` 플래그는 공급 함수가 `False`를 돌려줘서 자동으로 바뀐다.
 6. 자전거는 `config/demo_bike_stations.json` 대신 실제 대여소 목록 설정으로 교체, 번역 키 갱신.
 7. README "데이터 출처와 라이선스"와 footer 출처 문구 추가, `attribution.demo_mobility`는 DEMO 섹션이 남아 있는 동안만 표시.
-8. 탭 이름에 서비스 이름(Vélib' 등)을 쓸지는 이때 다시 결정.
+8. 탭 이름에 서비스 이름(Vélib' 등)을 쓸지는 이때 다시 결정. (자전거: 014 결정으로 완료)
 
 ### 10-2. 위험
 

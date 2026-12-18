@@ -6,12 +6,12 @@ import { getSection, hasAirData, isSectionUsable, pickCity } from "./data.js";
 import { renderDemoBadge, isDemo } from "./demo.js";
 import { clear, h, icon } from "./dom.js";
 import { format, formatDateTime, formatNumber, t } from "./i18n.js";
-import { renderCitySelector, renderSummaryCards, stateBox } from "./ui.js";
+import { renderCitySelector, renderSummaryCards, stateBox, tabLabel } from "./ui.js";
 
 const SECTION_ICON = { weather: "weather", transport: "train", bikes: "bike" };
 
 function panelHead(name, section, scopeIcon, scopeText) {
-  const title = h("h2", {}, icon(SECTION_ICON[name], "md"), h("span", {}, t(`tab.${name}`)));
+  const title = h("h2", {}, icon(SECTION_ICON[name], "md"), h("span", {}, tabLabel(name, section)));
   renderDemoBadge(title, section);
   const scope = h("span", { class: "scope" }, icon(scopeIcon), h("span", {}, scopeText));
   return h("div", { class: `panel-head sec-${name}` }, title, scope);
