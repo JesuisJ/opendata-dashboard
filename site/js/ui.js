@@ -13,10 +13,15 @@ export function destroyCharts(charts) {
   charts.splice(0).forEach((chart) => chart.destroy());
 }
 
+// Tab and panel title. Real Vélib' data names the service; DEMO bikes keep the generic name.
+export function tabLabel(name, section) {
+  return t(name === "bikes" && section?.demo === false ? "tab.bikes_live" : `tab.${name}`);
+}
+
 function tabButton(name, dashboard, active, onChange) {
   const selected = name === active;
   const button = h("button", { class: `tab ${name}`, role: "tab", type: "button", "aria-selected": String(selected), tabindex: selected ? "0" : "-1" },
-    icon(TAB_ICONS[name], "md"), h("span", {}, t(`tab.${name}`)));
+    icon(TAB_ICONS[name], "md"), h("span", {}, tabLabel(name, getSection(dashboard, name))));
   renderDemoBadge(button, getSection(dashboard, name));
   button.addEventListener("click", () => onChange(name));
   return button;
