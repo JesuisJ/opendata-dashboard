@@ -63,4 +63,4 @@ pytest
 - **`--demo` 로컬 빌드의 자전거:** 이 사이트가 만든 샘플이며 Vélib' 데이터가 아닙니다.
 - **차트 라이브러리:** Chart.js 4.6.3, MIT License (`site/vendor/`에 사본과 `LICENSE` 포함).
 - 데이터 출처 결정: [001 결정 기록](docs/decisions/001-data-source.md), DEMO 표시: [004](docs/decisions/004-demo-sources.md), [005](docs/decisions/005-demo-display.md).
-- 코드 라이선스: 미정.
+- 코드 라이선스: MIT (루트의 [LICENSE](LICENSE) 참고, 결정 기록 [013](docs/decisions/013-code-license-mit.md)). 데이터 라이선스는 위 각 항목을 따릅니다.
