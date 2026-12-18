@@ -27,6 +27,7 @@
 - 데이터셋 "Vélib - Vélos et bornes - Disponibilité temps réel" (발행: Ville de Paris / Vélib' Métropole)의 "Flux GBFS" 리소스. 라이선스: ODbL https://opendatacommons.org/licenses/odbl/ (data.gouv.fr API, opendata.paris.fr API로 확인).
 - 출처 표기: "Données Vélib' Métropole / Ville de Paris, ODbL" (README, 화면 문구).
 - ODbL은 출처 표기를 요구한다. 사이트는 집계값(counts)만 게시한다. 집계값만 게시, 재배포 의무는 PO 확인 필요.
+- [갱신 2026-12-18] PO 결정: 공유 조건(share-alike) 해당 여부를 따지지 않고, 게시하는 자전거 수치(`dashboard.json`의 `bikes` 부분)를 ODbL로 제공한다고 README에 적는다.
 
 ## 미확인
 
