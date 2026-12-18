@@ -400,7 +400,7 @@ ci.yml    (pull_request)        : ruff → pytest
 pages.yml (schedule + 수동 실행) : ruff → pytest → 수집·빌드(_site/) → upload-pages-artifact → deploy-pages
 ```
 
-- 예약 시각: 매일 05:17 UTC. `workflow_dispatch` 수동 실행도 연다.
+- 예약 시각: 매일 05:17 UTC. `workflow_dispatch` 수동 실행도 연다. (→ 015 결정으로 11:23 UTC 실행 추가)
 - 단계: 6a(비공개, 빌드까지·일반 아티팩트) → 6b(공개 전환 후 배포 job). **6b 구현 완료 (작업 13).** 2026-12-18 PO가 배포 job 권한(`pages: write`, `id-token: write`)과 매일 예약 실행을 승인했다 (`docs/decisions/009-pages-deploy.md`). 최상위 권한은 `contents: read`만, 위 두 권한은 deploy job에만 준다. 배포는 main에서 실행된 경우에만 하고, 빌드가 실패하면 deploy job이 실행되지 않아 이전 사이트가 유지된다. 액션은 커밋 SHA로 고정했다. 첫 배포는 PO의 Pages Source 설정 후.
 - **PO 승인 필요 지점:** ① pages.yml 배포 job 권한(`pages: write`, `id-token: write`) ② 저장소 공개 전환 (직전 secret-scan CLEAN) ③ Settings → Pages Source를 "GitHub Actions"로 (PO 직접) ④ 공개 전환 때 main 브랜치 보호.
 - 위험: 공개 저장소 60일 무활동 시 예약 실행 꺼짐 (자동 유지 우회 안 함). 비공개 무료 플랜 월 Actions 한도는 저장소 공개 전환(2026-12-18)으로 해당 없음.

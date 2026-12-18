@@ -5,7 +5,7 @@
 ## 결정
 
 - `pages.yml`의 deploy job에 `pages: write`, `id-token: write` 권한을 준다. 최상위 권한은 `contents: read`만 유지한다.
-- 매일 05:17 UTC에 예약 실행한다. 수동 실행(`workflow_dispatch`)도 연다.
+- 매일 05:17 UTC에 예약 실행한다. 수동 실행(`workflow_dispatch`)도 연다. ([갱신] 015 결정으로 11:23 UTC 실행 추가)
 - 배포는 main 브랜치에서 실행된 경우에만 한다. 빌드가 실패하면 배포하지 않아 이전 사이트가 유지된다.
 - 무료 범위: 공개 저장소의 GitHub Actions와 Pages만 쓴다. 유료 기능은 없다 (008 결정).
 
