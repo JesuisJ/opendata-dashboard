@@ -61,7 +61,7 @@
 
 ```bash
 sh scripts/secret-scan.sh   # push 전 필수. CLEAN + 종료 코드 0 확인
-pip install pytest ruff     # 개발 도구 (런타임 의존성 0)
+pip install -r requirements-dev.txt  # 개발 도구, 버전 고정 (런타임 의존성 0)
 ruff check .                # 린트
 ruff format --check .       # 포맷 검사
 pytest                      # 테스트 (네트워크 차단됨)

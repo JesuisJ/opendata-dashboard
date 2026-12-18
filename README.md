@@ -35,7 +35,7 @@ cd site && python -m http.server 8000
 테스트와 린트:
 
 ```
-pip install pytest ruff
+pip install -r requirements-dev.txt
 ruff check .
 ruff format --check .
 pytest
