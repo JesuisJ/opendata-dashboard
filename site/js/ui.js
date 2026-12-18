@@ -165,8 +165,8 @@ export function renderSummaryCards(host, sectionName, section, city) {
   builders[sectionName]().forEach((card) => host.append(card));
 }
 
-export function stateBox({ iconId, titleKey, hintKey, error = false, onRetry }) {
-  const inner = h("div", {}, icon(iconId, "lg"), h("strong", {}, t(titleKey)), hintKey ? h("span", {}, t(hintKey)) : null);
+export function stateBox({ iconId, titleKey, titleText, hintKey, error = false, onRetry }) {
+  const inner = h("div", {}, icon(iconId, "lg"), h("strong", {}, titleText ?? t(titleKey)), hintKey ? h("span", {}, t(hintKey)) : null);
   if (onRetry) {
     const retry = h("button", { class: "retry", type: "button" }, icon("retry"), h("span", {}, t("status.retry")));
     retry.addEventListener("click", onRetry);

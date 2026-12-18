@@ -54,7 +54,7 @@
   "transport.top_count": "장애 {count}건",
   "transport.mode.metro": "지하철",
   "transport.mode.rer": "RER",
-  "bikes.scope": "출처: Vélib' Métropole 공개 데이터 (GBFS) · 현재 시점 1회 스냅샷, 이력 없음",
+  "bikes.scope": "출처: Vélib' Métropole 공개 데이터 (GBFS) · 현재 스냅샷 + 일별 이력",
   "bikes.type.mechanical": "일반",
   "bikes.type.ebike": "전기",
   "bikes.empty_docks": "빈 거치대",
@@ -85,7 +85,7 @@
   "bikes.status.full": "빈 거치대 없음",
   "bikes.scope_demo": "이 사이트가 만든 샘플 값 · 스냅샷 1회",
   "bikes.excluded_note": "대여소 {count}곳 제외 (운영 중단, 대여 불가, 최근 보고 없음, 데이터 불완전).",
-  "attribution.bikes": "공유 자전거: Données Vélib' Métropole / Ville de Paris, ODbL (GBFS 피드). 페이지 빌드 시점의 스냅샷 1회이며 이력이 아닙니다.",
+  "attribution.bikes": "공유 자전거: Données Vélib' Métropole / Ville de Paris, ODbL (GBFS 피드). 현재 값은 페이지 빌드 시점의 스냅샷 1회이고, 이력은 하루 1개 요약을 쌓습니다.",
   "attribution.demo_bikes": "공유 자전거 값은 이 사이트가 만든 샘플입니다. Vélib' 데이터가 아닙니다.",
   "table.show": "표로 보기",
   "table.date": "날짜",
@@ -100,5 +100,11 @@
   "table.status": "상태",
   "chart.period": "{from}부터 {to}까지",
   "chart.aria.items": "{count}개 항목",
-  "chart.aria.stations": "자전거 수 상위 {count}개 대여소, {datetime} UTC 기준"
+  "chart.aria.stations": "자전거 수 상위 {count}개 대여소, {datetime} UTC 기준",
+  "history.bikes.title": "자전거 수 추이, 최근 30일",
+  "history.stations.title": "빈·가득 대여소 추이, 최근 30일",
+  "history.bikes.unit": "자전거 수, 하루 1개 값",
+  "history.bikes_total": "이용 가능한 자전거",
+  "history.as_of": "피드 시각: {datetime} UTC",
+  "history.building": "이력을 쌓는 중입니다 ({days}일). 매일 1점씩 늘어납니다."
 }

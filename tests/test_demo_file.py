@@ -16,7 +16,7 @@ def test_committed_file_schema_and_demo_flags():
     data = json.loads(COMMITTED.read_text(encoding="utf-8"))
     assert data["schema_version"] == 4
     sections = data["sections"]
-    assert set(sections) == {"weather", "transport", "bikes"}
+    assert set(sections) == {"weather", "transport", "bikes", "bikes_history"}
     assert all(sec["demo"] is True for sec in sections.values())
     assert sections["transport"]["source"].startswith("demo-")
     assert len(sections["transport"]["dates"]) == 30
@@ -31,3 +31,9 @@ def test_committed_bikes_snapshot_shape():
     assert len(bikes["top_stations"]) == 5
     total = bikes["summary"]["mechanical"] + bikes["summary"]["ebike"]
     assert total == bikes["summary"]["bikes"]
+
+
+def test_committed_bikes_history_is_demo_and_thirty_days():
+    history = json.loads(COMMITTED.read_text(encoding="utf-8"))["sections"]["bikes_history"]
+    assert history["demo"] is True and history["days"] == 30
+    assert len(history["records"]) == 30

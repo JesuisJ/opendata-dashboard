@@ -87,6 +87,16 @@ export function statusTable(section) {
   return { headers: [t("table.status"), t("chart.bikes_status.axis")], rows };
 }
 
+export function bikesTrendTable(section) {
+  const rows = section.records.map((r) => [textCell(formatFullDay(r.date)), numberCell(r.bikes, 0), numberCell(r.mechanical, 0), numberCell(r.ebike, 0)]);
+  return { headers: [t("table.date"), t("history.bikes_total"), t("bikes.type.mechanical"), t("bikes.type.ebike")], rows };
+}
+
+export function stationsTrendTable(section) {
+  const rows = section.records.map((r) => [textCell(formatFullDay(r.date)), numberCell(r.empty_stations, 0), numberCell(r.full_stations, 0)]);
+  return { headers: [t("table.date"), t("bikes.status.empty"), t("bikes.status.full")], rows };
+}
+
 // aria-label texts for the canvas: title plus a short summary of what it covers.
 export function periodLabel(titleKey, dates) {
   const range = format("chart.period", { from: formatFullDay(dates[0]), to: formatFullDay(dates[dates.length - 1]) });
