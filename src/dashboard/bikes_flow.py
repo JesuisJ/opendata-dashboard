@@ -54,7 +54,11 @@ def _check_fresh(feed_seconds: int, now_utc: datetime | None) -> None:
 
 
 def build_live_bikes(
-    get_json, raw_dir: Path | None, use_cache: bool, fetched_at: str, now_utc=None
+    get_json,
+    raw_dir: Path | None,
+    use_cache: bool,
+    fetched_at: str,
+    now_utc: datetime | None = None,
 ) -> dict:
     if use_cache:
         raw = _load_raw(raw_dir)
@@ -62,7 +66,6 @@ def build_live_bikes(
         raw = fetch_velib(get_json)
         if raw_dir is not None:
             _save_raw(raw_dir, raw, fetched_at)
-    if not use_cache:
         _check_fresh(raw["status"]["lastUpdatedOther"], now_utc)
     rows, excluded = join_stations(raw["information"], raw["status"])
     if not rows:
