@@ -134,3 +134,17 @@ def test_error_message_names_the_failed_url():
     with pytest.raises(RuntimeError) as info:
         http.get_json(URL, opener=opener, sleep=lambda _s: None)
     assert URL in str(info.value)
+
+
+def test_retry_is_logged_to_stderr(capsys):
+    opener = FakeOpener(http_error(429, {"Retry-After": "7"}), FakeResponse())
+    run(opener)
+    err = capsys.readouterr().err
+    assert "retry 1/2" in err
+    assert "status=429" in err
+    assert "wait=7.0s" in err
+
+
+def test_no_stderr_output_on_first_try_success(capsys):
+    run(FakeOpener(FakeResponse()))
+    assert capsys.readouterr().err == ""
