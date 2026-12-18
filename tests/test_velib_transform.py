@@ -73,4 +73,4 @@ def test_summary_totals_and_shares():
 def test_top_stations_sorted_with_stable_ties():
     top = top_stations(_joined()[0], 2)
     assert [t["id"] for t in top] == ["103", "107"]
-    assert set(top[0]) == {"id", "name", "mechanical", "ebike", "capacity"}
+    assert set(top[0]) == {"id", "name", "mechanical", "ebike", "docks", "capacity"}

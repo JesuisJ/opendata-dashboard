@@ -21,6 +21,7 @@
       "top_stations": [
         {
           "capacity": 48,
+          "docks": 20,
           "ebike": 7,
           "id": "demo-c",
           "mechanical": 21,
@@ -28,6 +29,7 @@
         },
         {
           "capacity": 35,
+          "docks": 8,
           "ebike": 8,
           "id": "demo-a",
           "mechanical": 19,
@@ -35,6 +37,7 @@
         },
         {
           "capacity": 24,
+          "docks": 10,
           "ebike": 5,
           "id": "demo-b",
           "mechanical": 9,
@@ -42,6 +45,7 @@
         },
         {
           "capacity": 56,
+          "docks": 42,
           "ebike": 4,
           "id": "demo-e",
           "mechanical": 10,
@@ -49,6 +53,7 @@
         },
         {
           "capacity": 30,
+          "docks": 25,
           "ebike": 1,
           "id": "demo-d",
           "mechanical": 4,

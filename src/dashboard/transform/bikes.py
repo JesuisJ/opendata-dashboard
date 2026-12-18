@@ -20,5 +20,5 @@ def summarize_snapshot(stations: list[dict]) -> dict:
 def top_stations(stations: list[dict], count: int = TOP_COUNT) -> list[dict]:
     """Stations with the most bikes (ties broken by id so the output is stable)."""
     ranked = sorted(stations, key=lambda s: (-(s["mechanical"] + s["ebike"]), s["id"]))
-    keys = ("id", "name", "mechanical", "ebike", "capacity")
+    keys = ("id", "name", "mechanical", "ebike", "docks", "capacity")
     return [{k: s[k] for k in keys} for s in ranked[:count]]
