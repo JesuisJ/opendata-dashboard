@@ -1,10 +1,13 @@
 name: Pages build and deploy
 
 # 6b: daily schedule + manual run. Build job has read-only rights.
+# Second run (015): retries the day if the first run failed. Both times keep every
+# city on the same local date (Paris and Seoul), so the 30-day windows match.
 # Only the deploy job gets pages/id-token write, and only on main.
 on:
   schedule:
     - cron: "17 5 * * *"
+    - cron: "23 11 * * *"
   workflow_dispatch:
 
 permissions:
