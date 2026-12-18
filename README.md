@@ -59,6 +59,7 @@ pytest
 - **`--demo` 로컬 빌드:** 날씨·대기질 값도 샘플(DEMO)입니다. 실제 측정값이 아닙니다.
 - **교통 장애 (DEMO):** 이 사이트가 만든 샘플이며 IDFM 데이터가 아닙니다. 실데이터 연동은 개발 예정입니다.
 - **공유 자전거 (실데이터 스냅샷):** Vélib' Métropole 공개 GBFS 피드(`velib-metropole-opendata.smovengo.cloud`, station_information + station_status). 데이터 출처 표기: "Données Vélib' Métropole / Ville de Paris, ODbL". 라이선스: [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/) (데이터셋 "Vélib' - Vélos et bornes - Disponibilité temps réel", data.gouv.fr 확인, 2026-12-18). ODbL은 출처 표기를 요구합니다. 사이트는 집계값(합계·비율·상위 10개 대여소 수)만 게시하며 정류소 데이터베이스 전체는 게시하지 않습니다. 빌드 시점의 현재 값 1회만 보여주고 이력은 저장하지 않습니다. 사용 중단·오래된 정류소는 제외합니다 ([010 결정 기록](docs/decisions/010-bikes-snapshot.md)).
+- **공유 자전거 수치의 라이선스:** 사이트가 게시하는 자전거 수치(`data/dashboard.json`의 `bikes` 부분과 화면의 자전거 값)는 원본과 같은 [ODbL](https://opendatacommons.org/licenses/odbl/)로 제공합니다. 출처: "Données Vélib' Métropole / Ville de Paris, ODbL".
 - **`--demo` 로컬 빌드의 자전거:** 이 사이트가 만든 샘플이며 Vélib' 데이터가 아닙니다.
 - **차트 라이브러리:** Chart.js 4.6.3, MIT License (`site/vendor/`에 사본과 `LICENSE` 포함).
 - 데이터 출처 결정: [001 결정 기록](docs/decisions/001-data-source.md), DEMO 표시: [004](docs/decisions/004-demo-sources.md), [005](docs/decisions/005-demo-display.md).
