@@ -135,6 +135,8 @@ site/
 | | `run(config_dir, out_dir, get_json, now_utc, demo=False) -> Path` | 전체 순서 연결 |
 | | `main(argv: list[str] \| None = None) -> int` | 인자 해석 (`--out`, `--demo`, `--use-cache`) |
 
+> **자전거 행 (`transform/bikes.py`, `supply_bike_rows`)은** 010 결정으로 대체 (2026-12-18): 자전거는 Vélib' 현재 스냅샷 1회만 보여주고 추이·이용 가능률은 없다. 실제 화면·데이터는 구현 설계 §3-5와 코드(`transform/velib.py`, `transform/bikes.py`, `bikes_flow.py`)를 따른다.
+
 - `demo` 플래그는 **행을 만든 공급 함수가 정한다** (`supply_*`가 돌려주는 bool). 설정 파일 문자열을 그대로 복사하지 않는다. 그래서 DEMO 생성기를 거친 섹션은 코드상 `demo: false`가 될 수 없다.
 - 교통·자전거 날짜축은 `Europe/Paris` 현지 기준 `window_dates(today, 30)`. 날씨 파리 도시와 같은 30일이 된다.
 - `--demo`: 모든 섹션을 DEMO로 (날씨도 `demo/weather.py`). `site/data/demo/dashboard.json` 생성용. 이때 `today`는 고정값 `2026-12-17`을 써서 커밋 파일이 매번 바뀌지 않게 한다.
@@ -183,7 +185,7 @@ v1과 같음. 날씨·대기질만 있다. 교통·자전거는 DEMO라 원본�
 - 값이 없으면 `null`. 0으로 채우지 않는다.
 - `transform/mobility_rows.py`가 이 형식을 검사한다. 나중의 실데이터 변환도 **이 검사를 통과해야** 한다 (교체 계약).
 
-### 3-3. 화면용 (`<out>/data/dashboard.json`, schema_version 2)
+### 3-3. 화면용 (`<out>/data/dashboard.json`, schema_version 2) — 자전거 부분은 3-5절(schema_version 3)이 대체
 
 ```json
 {
@@ -297,7 +299,7 @@ v1과 같음. 요약:
 |---|---|---|
 | `#weather` 날씨·대기질 | 도시 선택(5곳) + 요약 카드 | 최고·최저 기온 선, 강수 막대, PM2.5 선, EAQI 등급 일수 막대 |
 | `#transport` 파리 교통 장애 | 요약 카드(30일 합계, 가장 많은 노선) | ① 노선별 30일 합계 가로 막대 ② 요일별 평균 막대(월~일) ③ 일별 전체 합계 선 |
-| `#bikes` 공유 자전거 | 요약 카드(평균 이용 가능률) | ① 대여소별 자전거 수 추이 선(5개) ② 최신 스냅샷 일반/전기 누적 막대 |
+| `#bikes` Vélib' 공유 자전거 (014) | 요약 카드 4개(이용 가능한 자전거, 전기 비율, 자전거 없는 대여소 비율, 빈 거치대 없는 대여소 비율) | ① 자전거가 가장 많은 대여소 10곳 누적 막대(일반·전기·빈 거치대) ② 대여소 상태 막대 (010 결정) |
 
 - 첫 화면은 `#weather` (실데이터). URL 해시로 탭을 기억한다.
 - 요일 이름은 `Intl.DateTimeFormat(lang, { weekday: "short" })`로 만든다 (번역 파일에 넣지 않음).
@@ -342,7 +344,9 @@ v1과 같음. 요약:
 | test_demo_bikes.py | 0 ≤ 일반+전기 ≤ 용량, 결정성, 창 이동 시 겹치는 값 같음 |
 | test_mobility_rows.py | 음수·실수·문자열·알 수 없는 ID·중복·용량 초과 → ValueError. **DEMO 생성기 출력이 검사를 통과함** (교체 계약) |
 | test_transport.py | 손으로 만든 행으로 노선별 합계, 일별 합계(None 처리), 요일 평균 7칸·월요일 시작 |
-| test_bikes.py | `fill_rate` 경계(0, 용량), None, 최신 스냅샷이 마지막 날짜 |
+| test_bikes.py | 합계 0 입력, 빈/가득 대여소 수, 상위 10개 제한, 상위 대여소에 실제 빈 거치대(`docks`) 포함 |
+| test_velib_transform.py | 제외 규칙(미설치·대여 불가·24시간 넘은 보고·정보 없음), 두 피드 값 합치기, 자전거 종류 수 읽기, 요약, 상위 정렬 |
+| test_velib_fetch.py | 요청 정확히 2회(Vélib' 호스트), 잘못된 응답 구조는 오류, 요청 오류를 삼키지 않음 |
 | test_sources.py | `demo` 모드 → 플래그 `True`, `live` 모드 → `NotImplementedError` |
 | test_view.py | 섹션별 필수 키, 배열 길이 = `dates` 길이, `demo` boolean, `source`가 `demo-*`면 `demo: true` |
 | test_write_json.py | 쓰기 후 다시 읽어 같음, 임시 파일 남지 않음 |
@@ -367,7 +371,7 @@ v1과 같음. 요약:
 
 | 키 | 용도 |
 |---|---|
-| `tab.weather`, `tab.transport`, `tab.bikes` | 탭 이름 |
+| `tab.weather`, `tab.transport`, `tab.bikes`, `tab.bikes_live` | 탭 이름 (`tab.bikes_live`는 실데이터 자전거, 014) |
 | `source.weather`, `source.transport`, `source.bikes` | 배너 `{sources}`에 넣을 소스 이름 |
 | `demo.banner.partial`, `demo.banner.all` | 전역 배너 (기존 `demo.notice`를 이 둘로 나눔) |
 | `demo.badge` | 3개 언어 모두 `DEMO` (v1과 같음) |
@@ -375,16 +379,16 @@ v1과 같음. 요약:
 | `chart.transport_by_line.title`, `.axis` | 노선별 합계 |
 | `chart.transport_weekday.title`, `.axis` | 요일별 평균 |
 | `chart.transport_daily.title`, `.axis` | 일별 합계 |
-| `chart.bikes_trend.title`, `.axis` | 대여소별 추이 |
-| `chart.bikes_latest.title` | 최신 스냅샷 |
+| `chart.bikes_top.title`, `bikes.top_unit` | 자전거가 가장 많은 대여소 (010 결정으로 추이 대체) |
+| `chart.bikes_status.title`, `.axis`, `bikes.status.*` | 대여소 상태 |
 | `transport.mode.metro`, `transport.mode.rer` | 노선 모드 이름 |
 | `bikes.type.mechanical`, `bikes.type.ebike` | 자전거 종류 (범례) |
-| `bikes.station.demo_a` ~ `bikes.station.demo_e` | 가상 대여소 이름 ("Demo station A" 등) |
+| (없음) | DEMO 대여소 이름은 Python이 만든다 ("Demo station A" 등, `demo/bikes.py`) |
 | `summary.transport.total`, `summary.transport.top_line` | 교통 요약 카드 |
-| `summary.bikes.fill_rate` | 자전거 요약 카드 |
+| `summary.bikes.total`, `.ebike_share`, `.empty_share`, `.full_share` | 자전거 요약 카드 4개 |
 | `attribution.demo_mobility` | §6-3 DEMO 출처 문구 |
 
-- ID의 `-`는 키에서 `_`로 바꾼다 (`demo-a` → `bikes.station.demo_a`). 변환은 JS 함수 하나(`toKey(id)`, ui.js)로만 한다.
+- ID의 `-`는 키에서 `_`로 바꾼다 (`demo-a` → `bikes.station.demo_a`). 변환은 JS 함수 하나(`toKey(id)`, ui.js)로만 한다. (자전거는 010 결정 이후 해당 없음)
 
 ## 9. GitHub Actions 예약 실행 + Pages 배포 흐름
 
@@ -398,7 +402,7 @@ pages.yml (schedule + 수동 실행) : ruff → pytest → 수집·빌드(_site/
 - 예약 시각: 매일 05:17 UTC. `workflow_dispatch` 수동 실행도 연다.
 - 단계: 6a(비공개, 빌드까지·일반 아티팩트) → 6b(공개 전환 후 배포 job). **6b 구현 완료 (작업 13).** 2026-12-18 PO가 배포 job 권한(`pages: write`, `id-token: write`)과 매일 예약 실행을 승인했다 (`docs/decisions/009-pages-deploy.md`). 최상위 권한은 `contents: read`만, 위 두 권한은 deploy job에만 준다. 배포는 main에서 실행된 경우에만 하고, 빌드가 실패하면 deploy job이 실행되지 않아 이전 사이트가 유지된다. 액션은 커밋 SHA로 고정했다. 첫 배포는 PO의 Pages Source 설정 후.
 - **PO 승인 필요 지점:** ① pages.yml 배포 job 권한(`pages: write`, `id-token: write`) ② 저장소 공개 전환 (직전 secret-scan CLEAN) ③ Settings → Pages Source를 "GitHub Actions"로 (PO 직접) ④ 공개 전환 때 main 브랜치 보호.
-- 위험: 공개 저장소 60일 무활동 시 예약 실행 꺼짐 (자동 유지 우회 안 함). [미확인] 비공개 무료 플랜 월 Actions 한도.
+- 위험: 공개 저장소 60일 무활동 시 예약 실행 꺼짐 (자동 유지 우회 안 함). 비공개 무료 플랜 월 Actions 한도는 저장소 공개 전환(2026-12-18)으로 해당 없음.
 
 ## 10. 실데이터 전환 (교통·자전거, 이번 범위 밖)
 
@@ -415,7 +419,7 @@ pages.yml (schedule + 수동 실행) : ruff → pytest → 수집·빌드(_site/
 
 ### 10-2. 위험
 
-1. **이력 없음:** 교통 장애 API와 GBFS `station_status`는 현재 상태를 주는 것으로 알고 있다 [미확인]. 그렇다면 30일 추이는 매일 값을 **쌓아야** 만들 수 있고, 이는 §5 "누적 저장 없음·봇 커밋 없음"과 충돌한다. 선택지(봇 커밋 데이터 브랜치, Actions cache, Release 첨부 등)를 그때 architect가 비교하고 PO가 정한다.
+1. **이력 없음:** GBFS `station_status`는 현재 상태만 준다 (2026-12-18 조사로 확인, `docs/research/2026-12-18-velib-gbfs.md`). 교통 장애 API도 그럴 것으로 보인다 [미확인]. 그렇다면 30일 추이는 매일 값을 **쌓아야** 만들 수 있고, 이는 §5 "누적 저장 없음·봇 커밋 없음"과 충돌한다. 선택지(봇 커밋 데이터 브랜치, Actions cache, Release 첨부 등)를 그때 architect가 비교하고 PO가 정한다.
 2. **장애 횟수 정의:** 하루 1회 실행으로는 하루 동안 생겼다 끝난 장애를 놓친다. 더 잦은 실행은 Actions 사용 시간과 API 한도 [미확인] 문제가 있다. 장애 "횟수"를 어떻게 셀지는 API 응답 구조 확인 후 정한다.
 3. **Métro Pocket 선례:** PRIM 키 발급이 보류된 적이 있다. 키가 끝내 안 나오면 교통 섹션은 DEMO로 남는다 (구조상 문제없음).
 
