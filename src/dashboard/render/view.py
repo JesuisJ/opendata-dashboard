@@ -1,6 +1,6 @@
-"""Build the per-section structures of dashboard.json (schema_version 3)."""
+"""Build the per-section structures of dashboard.json (schema_version 4)."""
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 WEATHER_FIELDS = ("temp_max_c", "temp_min_c", "precip_mm", "pm25_mean", "eaqi_max")
 
 
@@ -38,6 +38,16 @@ def build_bikes_section(as_of: str, excluded: int, summary: dict, top: list, dem
         "excluded_stations": excluded,
         "summary": summary,
         "top_stations": top,
+    }
+
+
+def build_bikes_history_section(records: list[dict], demo: bool) -> dict:
+    """Daily summaries kept across runs (one per Paris day)."""
+    return {
+        "demo": demo,
+        "source": "gbfs-velib-history",
+        "days": len(records),
+        "records": records,
     }
 
 

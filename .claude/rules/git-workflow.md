@@ -3,6 +3,7 @@
 ## 브랜치
 
 - 작업 하나 = 브랜치 하나. 이름은 `claude/<주제>` (예: `claude/data-fetcher`).
+- 예외: `data` 브랜치는 이력 데이터 전용이다. `pages.yml`의 `save-history` job만 커밋하고, 사람과 Claude는 직접 고치지 않는다 (`docs/decisions/016-bikes-history-branch.md`).
 - 집 작업과 폰 작업은 같은 브랜치를 동시에 건드리지 않는다.
 - `main`은 PO가 승인하고 병합한 상태만 유지한다.
 

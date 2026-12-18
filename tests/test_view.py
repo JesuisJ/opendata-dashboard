@@ -48,5 +48,5 @@ def test_demo_is_boolean_and_demo_source_implies_true():
 
 def test_top_level_structure():
     data = build_dashboard(_sections(), "2026-12-17T00:00:00Z", 30)
-    assert data["schema_version"] == 3
+    assert data["schema_version"] == 4
     assert data["window_days"] == 30 and set(data["sections"]) == {"weather", "transport", "bikes"}

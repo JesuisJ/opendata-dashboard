@@ -235,6 +235,7 @@ v1과 같음. 날씨·대기질만 있다. 교통·자전거는 DEMO라 원본�
 - 이 절이 위 3-3의 `bikes` 예시를 대체한다. 날짜 배열·추세 없음.
 - `bikes`: `demo`, `source`(`gbfs-velib` / `demo-bikes`), `scope`, `snapshot: "current"`, `as_of`(피드 시각 UTC), `excluded_stations`, `summary`(`stations`, `bikes`, `mechanical`, `ebike`, `docks`, `empty_stations`, `full_stations`, `partial_stations`), `top_stations`(상위 10, `id`, `name`, `mechanical`, `ebike`, `docks`, `capacity`).
 - 코드: `fetch/velib.py`(요청 2회), `transform/velib.py`(합치기와 제외 규칙), `transform/bikes.py`(요약), `bikes_flow.py`(섹션 조립, 원본 저장·캐시), `demo/bikes.py`(DEMO 행). 행 계약은 `transform/mobility_rows.validate_station_rows`.
+- 이력 (schema_version 4): 이력 경로(`--history-in`, `--history-out`)가 주어지고 자전거가 실데이터일 때만 `sections.bikes_history`가 생긴다 (`demo`, `source: "gbfs-velib-history"`, `days`, `records` 최근 30일). 기록 1줄 = 파리 현지 1일 (`date`, `as_of`, `stations`, `bikes`, `mechanical`, `ebike`, `docks`, `empty_stations`, `full_stations`, `partial_stations`, `excluded_stations`). 같은 날짜는 첫 값 유지. DEMO는 저장하지 않는다. 파일은 `velib/YYYY-MM.jsonl`. 코드: `store/history_file.py`, `transform/history.py`, `history_flow.py`. 근거: `docs/research/2026-12-18-history-storage.md`.
 
 ### 3-4. DEMO 규칙 (v1 규칙 교체)
 
@@ -290,7 +291,7 @@ v1과 같음. 요약:
 | Python 버전 | 3.12 | 안정 버전, `zoneinfo` 등 필요한 표준 기능이 있다 |
 | 린터 | ruff (lint + format) | 도구 하나로 린트와 포맷 |
 | HTTP 클라이언트 | 표준 라이브러리 `urllib.request` | 하루 10회 GET. 런타임 의존성 0개 |
-| JSON 저장 방식 | 매 실행 덮어쓰기, Pages 아티팩트로만 게시 (커밋 안 함) | 봇 커밋 없음, 저장소 증가 없음. 단 교통·자전거 실데이터는 이력이 필요해 재검토 대상 (§10) |
+| JSON 저장 방식 | 매 실행 덮어쓰기, Pages 아티팩트로만 게시 (커밋 안 함) | 봇 커밋 없음, 저장소 증가 없음. 단 교통·자전거 실데이터는 이력이 필요해 재검토 대상 (§10). → [갱신 2026-12-18] 자전거 일별 요약만 `data` 브랜치에 봇 커밋으로 쌓는다 (016 결정). 화면용 JSON은 그대로 Pages 아티팩트로만 게시 |
 
 ## 6. 화면 구성
 

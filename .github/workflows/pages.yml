@@ -4,6 +4,8 @@ name: Pages build and deploy
 # Second run (015): retries the day if the first run failed. Both times keep every
 # city on the same local date (Paris and Seoul), so the 30-day windows match.
 # Only the deploy job gets pages/id-token write, and only on main.
+# History (016): build reads the data branch (read-only); only save-history,
+# after a successful deploy on main, gets contents: write to push one new line.
 on:
   schedule:
     - cron: "17 5 * * *"
@@ -31,11 +33,26 @@ jobs:
         run: ruff check .
       - name: Test
         run: pytest
+      - name: Check out history (data branch)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: data
+          path: build/history-in
+          persist-credentials: false
       - name: Build site
         run: sh scripts/build_site.sh
+        env:
+          HISTORY_IN: build/history-in
+          HISTORY_OUT: build/history-out
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _site/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: bikes-history
+          path: build/history-out/
+          if-no-files-found: error
+          retention-days: 7
 
   deploy:
     needs: build
@@ -51,3 +68,29 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
+  save-history:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: data
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: bikes-history
+          path: .
+      - name: Commit new history line
+        run: |
+          git add velib
+          if git diff --cached --quiet; then
+            echo "No new history line"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add Velib' daily summary"
+          git push origin HEAD:data
