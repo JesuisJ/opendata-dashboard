@@ -13,7 +13,7 @@
 ```
 pyproject.toml                 # Python 버전, 의존성(dev: pytest, ruff), ruff/pytest 설정
 config/cities.json             # 도시 5곳 (003)
-config/sources.json            # 소스별 모드: weather=live, transport=demo, bikes=demo
+config/sources.json            # 소스별 모드: weather=live, transport=demo, bikes=live
 config/transport_lines.json    # 교통 노선 목록 (DEMO와 실데이터가 같이 씀)
 config/demo_bike_stations.json # DEMO용 가상 대여소 5곳 (실데이터 전환 시 교체)
 src/dashboard/
@@ -226,6 +226,12 @@ v1과 같음. 날씨·대기질만 있다. 교통·자전거는 DEMO라 원본�
 - 모든 배열 길이 = 해당 섹션 `dates` 길이 (테스트로 보장). `weekday_mean`은 항상 7칸 (월요일 시작, None 허용).
 - `source` 값이 `demo-*`이면 반드시 `demo: true` (테스트로 보장). 실데이터 전환 후 `idfm-prim`, `gbfs-velib` 같은 값을 쓴다 (이름은 전환 시 결정).
 - 노선 `code`("1", "A")는 번역하지 않는 식별 표기로 그대로 보여준다. 모드 이름(Metro/RER)과 대여소 이름은 번역 키(`transport.mode.<mode>`, `bikes.station.<id>`)로 표시한다.
+
+### 3-5. 자전거 스냅샷 (schema_version 3, 결정 010)
+
+- 이 절이 위 3-3의 `bikes` 예시를 대체한다. 날짜 배열·추세 없음.
+- `bikes`: `demo`, `source`(`gbfs-velib` / `demo-bikes`), `scope`, `snapshot: "current"`, `as_of`(피드 시각 UTC), `excluded_stations`, `summary`(`stations`, `bikes`, `mechanical`, `ebike`, `docks`, `empty_stations`, `full_stations`), `top_stations`(상위 10, `id`, `name`, `mechanical`, `ebike`, `capacity`).
+- 코드: `fetch/velib.py`(요청 2회), `transform/velib.py`(합치기와 제외 규칙), `transform/bikes.py`(요약), `bikes_flow.py`(섹션 조립, 원본 저장·캐시), `demo/bikes.py`(DEMO 행). 행 계약은 `transform/mobility_rows.validate_station_rows`.
 
 ### 3-4. DEMO 규칙 (v1 규칙 교체)
 

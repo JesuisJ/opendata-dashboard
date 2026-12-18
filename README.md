@@ -1,6 +1,6 @@
 # Open Data Dashboard (가칭)
 
-> 사이트가 GitHub Pages에 배포되어 있습니다: https://jesuisj.github.io/opendata-dashboard/ (2026-12-18 첫 배포). 날씨·대기질은 Open-Meteo 실데이터이고, 교통 장애·공유 자전거는 DEMO(샘플)입니다. 로컬 `--demo` 빌드는 모든 데이터가 DEMO입니다.
+> 사이트가 GitHub Pages에 배포되어 있습니다: https://jesuisj.github.io/opendata-dashboard/ (2026-12-18 첫 배포). 날씨·대기질은 Open-Meteo 실데이터, 공유 자전거는 Vélib' GBFS 현재 시점 스냅샷(실데이터)이고, 교통 장애는 DEMO(샘플)입니다. 로컬 `--demo` 빌드는 모든 데이터가 DEMO입니다.
 
 매일 예약 실행(GitHub Actions)으로 공공 데이터를 모아, 그래프가 있는 정적 웹사이트(GitHub Pages)로 자동 게시하는 프로젝트입니다. 웹사이트 UI는 영어, 프랑스어, 한국어를 지원합니다.
 
@@ -13,7 +13,7 @@
 | 날씨·대기질 실데이터 수집 (Open-Meteo) | 구현됨 (`scripts/build_site.sh`로 `_site/` 빌드, Actions 수동 실행은 `pages.yml`) |
 | 데이터 계산, 요약 (DEMO 데이터 기준) | 구현됨 (DEMO) |
 | 교통 장애 (파리, IDFM) | 구현됨 (DEMO), 실데이터는 개발 예정 |
-| 공유 자전거 (파리, Vélib') | 구현됨 (DEMO), 실데이터는 개발 예정 |
+| 공유 자전거 (파리, Vélib') | 구현됨 (실데이터, 현재 시점 스냅샷 1회. 추세·이력은 없음) |
 | 그래프 웹사이트 (EN/FR/KO) | 구현됨 (DEMO, 로컬에서 확인) |
 | 테스트·린트 (PR마다 CI 실행) | 구현됨 (`.github/workflows/ci.yml`) |
 | 사이트 빌드 수동 실행 (아티팩트만, 배포 없음) | 구현됨 (`.github/workflows/pages.yml`의 build job, 수동 실행도 가능) |
@@ -31,7 +31,7 @@ cd site && python -m http.server 8000
 
 브라우저에서 `http://localhost:8000`을 엽니다.
 
-실데이터 빌드(인터넷 필요, Open-Meteo 10회 호출): `sh scripts/build_site.sh` 후 `cd _site && python -m http.server 8000`. 교통·자전거는 여전히 DEMO입니다.
+실데이터 빌드(인터넷 필요, Open-Meteo 10회 + Vélib' 2회 호출): `sh scripts/build_site.sh` 후 `cd _site && python -m http.server 8000`. 교통 장애는 여전히 DEMO입니다.
 
 테스트와 린트:
 
@@ -59,7 +59,8 @@ pytest
 - **날씨·대기질 (실데이터, `scripts/build_site.sh` 빌드):** Open-Meteo, [CC BY 4.0](https://open-meteo.com/en/licence). 무료 API 약관 (비상업 용도, 무료 티어): [이용 약관](https://open-meteo.com/en/terms). 대기질은 Copernicus CAMS (ENSEMBLE) 데이터를 포함합니다. 원본 값을 일별 값으로 가공함.
 - **`--demo` 로컬 빌드:** 날씨·대기질 값도 샘플(DEMO)입니다. 실제 측정값이 아닙니다.
 - **교통 장애 (DEMO):** 이 사이트가 만든 샘플이며 IDFM 데이터가 아닙니다. 실데이터 연동은 개발 예정입니다.
-- **공유 자전거 (DEMO):** 이 사이트가 만든 샘플이며 Vélib' 데이터가 아닙니다. 실데이터 연동은 개발 예정입니다.
+- **공유 자전거 (실데이터 스냅샷):** Vélib' Métropole 공개 GBFS 피드(`velib-metropole-opendata.smovengo.cloud`, station_information + station_status). 라이선스·이용 조건·출처 표기 의무: [미확인] (확인 전이며 라이선스를 주장하지 않습니다). 빌드 시점의 현재 값 1회만 보여주고 이력은 저장하지 않습니다. 사용 중단·오래된 정류소는 제외합니다 ([010 결정 기록](docs/decisions/010-bikes-snapshot.md)).
+- **`--demo` 로컬 빌드의 자전거:** 이 사이트가 만든 샘플이며 Vélib' 데이터가 아닙니다.
 - **차트 라이브러리:** Chart.js 4.6.3, MIT License (`site/vendor/`에 사본과 `LICENSE` 포함).
 - 데이터 출처 결정: [001 결정 기록](docs/decisions/001-data-source.md), DEMO 표시: [004](docs/decisions/004-demo-sources.md), [005](docs/decisions/005-demo-display.md).
 - 코드 라이선스: 미정.
