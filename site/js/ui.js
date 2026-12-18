@@ -1,7 +1,7 @@
 // Page parts that are not charts: tabs, summary cards, selectors, header text, footer, state boxes.
 import { eaqiBandIndex, eaqiBandKey } from "./charts_weather.js";
 import { sortedLineTotals } from "./charts_transport.js";
-import { SECTION_NAMES, getSection, hasAirData } from "./data.js";
+import { SECTION_NAMES, getSection, hasAirData, isStale } from "./data.js";
 import { isDemo, renderDemoBadge } from "./demo.js";
 import { clear, h, icon } from "./dom.js";
 import { LANGS, format, formatDateTime, formatNumber, t } from "./i18n.js";
@@ -74,6 +74,17 @@ export function renderUpdatedAt(dashboard) {
     ? format("app.updated", { datetime: formatDateTime(dashboard.generated_at), days: dashboard.window_days })
     : "";
   node.parentElement.hidden = !dashboard;
+  renderStaleWarning(dashboard);
+}
+
+const STALE_HOURS = 36;
+
+// Warning next to the updated line when the data is older than STALE_HOURS.
+function renderStaleWarning(dashboard) {
+  const box = document.getElementById("stale");
+  const stale = Boolean(dashboard) && isStale(dashboard.generated_at, Date.now(), STALE_HOURS);
+  box.hidden = !stale;
+  document.getElementById("stale-text").textContent = stale ? format("status.stale", { hours: STALE_HOURS }) : "";
 }
 
 function attributionLine(iconId, text) {

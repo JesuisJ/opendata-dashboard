@@ -17,6 +17,13 @@ export async function loadDashboard(url) {
   return data;
 }
 
+// True when generatedAt is a valid timestamp older than maxHours. Invalid or missing: false.
+export function isStale(generatedAt, nowMs = Date.now(), maxHours = 36) {
+  const generatedMs = Date.parse(generatedAt);
+  if (Number.isNaN(generatedMs)) return false;
+  return nowMs - generatedMs > maxHours * 3600 * 1000;
+}
+
 export function getSection(dashboard, name) {
   const section = dashboard?.sections?.[name];
   return section && typeof section === "object" ? section : null;

@@ -66,6 +66,7 @@
   "status.load_error_hint": "나중에 다시 시도해 주세요.",
   "status.retry": "다시 시도",
   "status.no_value": "값 없음",
+  "status.stale": "{hours}시간 넘게 갱신되지 않았습니다. 값이 오래됐을 수 있습니다.",
   "attribution.weather": "날씨·대기질: Open-Meteo (CC BY 4.0), Copernicus Atmosphere Monitoring Service. 일별 값으로 가공.",
   "attribution.demo_weather": "날씨·대기질 값은 이 사이트가 만든 샘플, Open-Meteo 데이터 아님.",
   "attribution.demo_mobility": "교통 장애 값은 이 사이트가 만든 샘플입니다. IDFM 데이터가 아닙니다.",
