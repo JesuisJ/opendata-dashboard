@@ -79,7 +79,7 @@ site/
 | fetch/http.py | `parse_retry_after(value: str \| None) -> float \| None` | `Retry-After` 초 값 해석 (숫자 아니면 None) |
 | | `compute_wait(attempt: int, retry_after: float \| None) -> float` | 대기 시간: Retry-After 우선, 없으면 2·4·8초, 상한 60초 |
 | | `request_once(url: str, opener) -> tuple[int, dict, bytes]` | 요청 1회, 상태·헤더·본문 반환 |
-| | `get_json(url: str, *, opener=urlopen, sleep=time.sleep, max_attempts=3) -> dict` | 429/5xx/네트워크 오류 시 재시도, 그 외 4xx는 바로 실패 |
+| | `get_json(url: str, *, opener=None, sleep=time.sleep, max_attempts=3) -> dict` | 429/5xx/네트워크 오류 시 재시도, 그 외 4xx는 바로 실패. `opener=None`이면 호출 시점에 `urlopen`으로 정한다 (테스트에서 막을 수 있게) |
 | fetch/open_meteo.py | `build_weather_url(city: dict, past_days: int) -> str` | 날씨 요청 URL |
 | | `build_air_url(city: dict, past_days: int) -> str` | 대기질 요청 URL |
 | | `fetch_city(city: dict, get_json, past_days: int) -> dict` | 도시 1곳의 날씨·대기질 원본 2개 반환 |
