@@ -155,3 +155,5 @@ footer .ico { margin-top: 1px; vertical-align: 0; }
   .tablist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; }
   .tab { flex-direction: column; gap: 4px; white-space: normal; font-size: 13px; line-height: 1.25; padding: 10px 6px 8px; text-align: center; }
 }
+
+.note { color: var(--ink-2); font-size: 12px; margin: 12px 0 0; }

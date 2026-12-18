@@ -4,7 +4,7 @@ export const SECTION_NAMES = ["weather", "transport", "bikes"];
 const REQUIRED_KEYS = {
   weather: ["cities"],
   transport: ["dates", "lines", "series", "summary"],
-  bikes: ["dates", "stations", "series", "summary"],
+  bikes: ["as_of", "summary", "top_stations"],
 };
 
 export async function loadDashboard(url) {
@@ -27,7 +27,7 @@ export function isSectionUsable(name, section) {
   if (!section) return false;
   const hasKeys = REQUIRED_KEYS[name].every((key) => section[key] != null);
   if (name === "weather") return hasKeys && Array.isArray(section.cities) && section.cities.length > 0;
-  if (name === "bikes") return hasKeys && section.summary.fill_rate_daily != null;
+  if (name === "bikes") return hasKeys && Array.isArray(section.top_stations) && section.summary.stations != null;
   return hasKeys;
 }
 
