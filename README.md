@@ -1,6 +1,6 @@
 # Open Data Dashboard (가칭)
 
-> 웹페이지(EN/FR/KO)가 로컬에서 동작합니다. `--demo` 빌드는 모든 데이터가 DEMO(샘플)이고, `scripts/build_site.sh` 빌드는 날씨·대기질만 Open-Meteo 실데이터이며 교통·자전거는 DEMO입니다. 매일 예약 실행과 GitHub Pages 배포는 구현되었고, 첫 배포는 Pages Source 설정 후 예정입니다.
+> 사이트가 GitHub Pages에 배포되어 있습니다: https://jesuisj.github.io/opendata-dashboard/ (2026-12-18 첫 배포). 날씨·대기질은 Open-Meteo 실데이터이고, 교통 장애·공유 자전거는 DEMO(샘플)입니다. 로컬 `--demo` 빌드는 모든 데이터가 DEMO입니다.
 
 매일 예약 실행(GitHub Actions)으로 공공 데이터를 모아, 그래프가 있는 정적 웹사이트(GitHub Pages)로 자동 게시하는 프로젝트입니다. 웹사이트 UI는 영어, 프랑스어, 한국어를 지원합니다.
 
@@ -17,8 +17,8 @@
 | 그래프 웹사이트 (EN/FR/KO) | 구현됨 (DEMO, 로컬에서 확인) |
 | 테스트·린트 (PR마다 CI 실행) | 구현됨 (`.github/workflows/ci.yml`) |
 | 사이트 빌드 수동 실행 (아티팩트만, 배포 없음) | 구현됨 (`.github/workflows/pages.yml`의 build job, 수동 실행도 가능) |
-| 매일 예약 실행 (05:17 UTC) | 구현됨 (`pages.yml`, 병합 후 첫 예약 실행 확인 예정) |
-| GitHub Pages 배포 | 구현됨 (deploy job), PO의 Pages Source 설정 후 첫 배포 예정 |
+| 매일 예약 실행 (05:17 UTC) | 구현됨 (`pages.yml`). 첫 예약 실행 로그는 아직 확인 전 |
+| GitHub Pages 배포 | 구현됨. 2026-12-18 수동 실행으로 첫 배포 성공 (빌드·deploy 모두 성공) |
 
 ## 로컬에서 보기
 
