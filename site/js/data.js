@@ -1,0 +1,42 @@
+// Reads dashboard.json and picks sections / cities. No calculation here.
+export const SECTION_NAMES = ["weather", "transport", "bikes"];
+
+const REQUIRED_KEYS = {
+  weather: ["cities"],
+  transport: ["dates", "lines", "series", "summary"],
+  bikes: ["dates", "stations", "series", "summary"],
+};
+
+export async function loadDashboard(url) {
+  const response = await fetch(url, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`dashboard: HTTP ${response.status}`);
+  const data = await response.json();
+  if (!data || typeof data !== "object" || typeof data.sections !== "object") {
+    throw new Error("dashboard: unexpected structure");
+  }
+  return data;
+}
+
+export function getSection(dashboard, name) {
+  const section = dashboard?.sections?.[name];
+  return section && typeof section === "object" ? section : null;
+}
+
+// True when the section has the keys the page needs to draw it.
+export function isSectionUsable(name, section) {
+  if (!section) return false;
+  const hasKeys = REQUIRED_KEYS[name].every((key) => section[key] != null);
+  if (name === "weather") return hasKeys && Array.isArray(section.cities) && section.cities.length > 0;
+  if (name === "bikes") return hasKeys && section.summary.fill_rate_daily != null;
+  return hasKeys;
+}
+
+export function pickCity(weather, cityId) {
+  return weather.cities.find((city) => city.id === cityId) ?? weather.cities[0];
+}
+
+// A city has air data when at least one PM2.5 or EAQI value is not null.
+export function hasAirData(city) {
+  const values = [...(city.series?.pm25_mean ?? []), ...(city.series?.eaqi_max ?? [])];
+  return values.some((value) => value != null);
+}
