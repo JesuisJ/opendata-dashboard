@@ -41,8 +41,9 @@ Vélib' Métropole 공개 GBFS 피드를 키 없이 읽을 수 있는지, 어떤
 ## 라이선스
 
 - 응답 본문과 헤더에는 라이선스 문구가 없었다 (`system_information`에 `url`도 비어 있음).
-- 이용 조건·라이선스·출처 표기 의무: [미확인] (Paris Data / 운영사 문서를 별도 확인해야 함. 이번에는 확인하지 않았다.)
-- README의 "데이터 출처와 라이선스" 섹션에 쓰기 전에 확인이 필요하다.
+- 확인 (2026-12-18, data.gouv.fr API와 opendata.paris.fr API): `gbfs.json` 피드 URL은 데이터셋 "Vélib - Vélos et bornes - Disponibilité temps réel"의 "Flux GBFS" 리소스로 등록되어 있다. 발행: Ville de Paris / Vélib' Métropole. 라이선스: Open Database License (ODbL), https://opendatacommons.org/licenses/odbl/
+- ODbL은 출처 표기를 요구한다. 공유 조건(share-alike)은 공개하는 개작 데이터베이스에 적용된다. 사이트는 집계값만 게시하므로 이 조건이 적용되는지 여부는 결론 내리지 않았다. 집계값만 게시, 재배포 의무는 PO 확인 필요.
+- 출처 표기 문구: "Données Vélib' Métropole / Ville de Paris, ODbL".
 
 ## 설계 적합성 분석
 

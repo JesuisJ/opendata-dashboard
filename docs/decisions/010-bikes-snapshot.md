@@ -22,7 +22,12 @@
 - 하루 1회 실행으로는 30일 추세를 만들 수 없고, 누적 저장은 설계 변경이 필요하다 (`docs/research/2026-12-18-velib-gbfs.md`).
 - 키 없이, 개인정보 없이 실데이터를 보여줄 수 있다.
 
+## 라이선스 (2026-12-18 확인)
+
+- 데이터셋 "Vélib - Vélos et bornes - Disponibilité temps réel" (발행: Ville de Paris / Vélib' Métropole)의 "Flux GBFS" 리소스. 라이선스: ODbL https://opendatacommons.org/licenses/odbl/ (data.gouv.fr API, opendata.paris.fr API로 확인).
+- 출처 표기: "Données Vélib' Métropole / Ville de Paris, ODbL" (README, 화면 문구).
+- ODbL은 출처 표기를 요구한다. 사이트는 집계값(counts)만 게시한다. 집계값만 게시, 재배포 의무는 PO 확인 필요.
+
 ## 미확인
 
-- 이용 조건, 라이선스, 출처 표기 의무: [미확인]. README와 화면에 라이선스를 쓰지 않고 "확인되지 않음"으로 표시한다.
 - 피드의 실제 갱신 주기 (`ttl` 3600의 의미): [미확인].
