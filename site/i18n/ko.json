@@ -86,5 +86,19 @@
   "bikes.scope_demo": "이 사이트가 만든 샘플 값 · 스냅샷 1회",
   "bikes.excluded_note": "대여소 {count}곳 제외 (운영 중단, 대여 불가, 최근 보고 없음, 데이터 불완전).",
   "attribution.bikes": "공유 자전거: Données Vélib' Métropole / Ville de Paris, ODbL (GBFS 피드). 페이지 빌드 시점의 스냅샷 1회이며 이력이 아닙니다.",
-  "attribution.demo_bikes": "공유 자전거 값은 이 사이트가 만든 샘플입니다. Vélib' 데이터가 아닙니다."
+  "attribution.demo_bikes": "공유 자전거 값은 이 사이트가 만든 샘플입니다. Vélib' 데이터가 아닙니다.",
+  "table.show": "표로 보기",
+  "table.date": "날짜",
+  "table.precip": "강수량 (mm)",
+  "table.pm25": "PM2.5 (µg/m³)",
+  "table.band": "대기질 등급",
+  "table.days": "일수",
+  "table.line": "노선",
+  "table.weekday": "요일",
+  "table.station": "대여소",
+  "table.capacity": "거치대 수",
+  "table.status": "상태",
+  "chart.period": "{from}부터 {to}까지",
+  "chart.aria.items": "{count}개 항목",
+  "chart.aria.stations": "자전거 수 상위 {count}개 대여소, {datetime} UTC 기준"
 }

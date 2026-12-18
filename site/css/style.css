@@ -126,6 +126,17 @@ figure.chart .unit { color: var(--ink-2); font-size: 12px; margin: 2px 0 6px; }
 .plot.tall { height: 240px; }
 .plot.small { height: 110px; }
 figure.chart figcaption { color: var(--ink-2); font-size: 12px; margin-top: 4px; }
+.chart-table { margin-top: 8px; font-size: 12px; }
+.chart-table summary { cursor: pointer; color: var(--ink-2); font-weight: 600; padding: 4px 0; }
+.chart-table summary:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 2px; }
+.table-wrap { overflow-x: auto; max-width: 100%; max-height: 320px; overflow-y: auto; }
+.chart-table table { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart-table caption { text-align: start; color: var(--ink-2); padding: 2px 0 6px; }
+.chart-table th, .chart-table td { padding: 3px 8px; border-bottom: 1px solid var(--border); text-align: start; white-space: nowrap; font-weight: 400; }
+.chart-table thead th { font-weight: 600; color: var(--ink-2); }
+.chart-table th.num, .chart-table td { text-align: end; }
+.chart-table tbody th { font-weight: 500; text-align: start; }
+.chart-table td.none { color: var(--ink-2); }
 .multiples { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .multiples h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 
