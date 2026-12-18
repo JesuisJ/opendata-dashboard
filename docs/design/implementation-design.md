@@ -249,8 +249,8 @@ v1과 같음. 요약:
 - [확인됨 2026-12-18, fixture 녹화] `past_days=31` 허용 (날씨 daily 32일, 대기질 hourly 768시간 = 32일×24, 대기질 API도 지원). 서울 대기질 제공 O, PM2.5·EAQI에 null 없음. 단위: °C, mm, µg/m³, EAQI (유럽 대기질 지수).
 - [확인됨 2026-12-18] EAQI 등급 경계: Good 0-20, Fair 20-40, Moderate 40-60, Poor 60-80, Very poor 80-100, Extremely poor >100. 출처: https://open-meteo.com/en/docs/air-quality-api (Open-Meteo 공식 문서). 문서는 경계값(20, 40 ...)을 두 등급에 겹쳐 적고 ">100"만 명시하므로, 구현은 **경계값을 낮은 등급에 넣는다** (20=Good, 100=Very poor, 101=Extremely poor). 이 겹침 처리는 문서에 명시된 규칙이 아니라 구현 결정이다. `site/js/charts_weather.js`의 `eaqiBandIndex`도 같은 규칙이다.
 - 일별 변환: 하루 24시간 중 유효 값이 18시간 미만이면 그날 PM2.5·EAQI는 null (임계값은 구현 결정, `transform/daily.py`의 `MIN_VALID_HOURS`).
-- [확인됨 2026-12-18, 작업 11 실호출 10회 전부 200] 부산 대기질 제공 O: 서울·부산 모두 PM2.5·EAQI 30일 중 null 0개. 컨테이너에서 재시도·429 없음.
-- [미확인] 요청 가중치 계산 방식, 실제 Actions 러너(공유 IP)에서의 429, 월 Actions 한도. 병합 후 pages.yml 수동 실행으로 확인.
+- [확인됨 2026-12-18, 작업 11 실호출 10회 전부 200] 부산 대기질 제공 O: 서울·부산 모두 PM2.5·EAQI 30일 중 null 0개. 이 컨테이너 호출 10회는 전부 200이었다.
+- [미확인] 요청 가중치 계산 방식, 월 Actions 한도. [미확인] Actions 공유 IP의 429 여부: 2026-12-18 Actions 수동 실행 1회에서 수집 성공(호출 10회, 실패 없음). 단 당시 http.py가 재시도를 기록하지 않았고 빌드가 44초(로컬 12초) 걸려 재시도 여부는 알 수 없음. 재시도 로그(stderr `retry n/m status=... wait=...`)를 추가했으므로 다음 실행(첫 예약 실행)의 로그에서 확인.
 
 ### 4-2. 교통 장애 (DEMO 전용)
 
@@ -389,7 +389,7 @@ pages.yml (schedule + 수동 실행) : ruff → pytest → 수집·빌드(_site/
 ```
 
 - 예약 시각: 매일 05:17 UTC. `workflow_dispatch` 수동 실행도 연다.
-- 단계: 6a(비공개, 빌드까지·일반 아티팩트) → 6b(공개 전환 후 배포 job).
+- 단계: 6a(비공개, 빌드까지·일반 아티팩트) → 6b(공개 전환 후 배포 job). **6b 구현 완료 (작업 13).** 2026-12-18 PO가 배포 job 권한(`pages: write`, `id-token: write`)과 매일 예약 실행을 승인했다 (`docs/decisions/009-pages-deploy.md`). 최상위 권한은 `contents: read`만, 위 두 권한은 deploy job에만 준다. 배포는 main에서 실행된 경우에만 하고, 빌드가 실패하면 deploy job이 실행되지 않아 이전 사이트가 유지된다. 액션은 커밋 SHA로 고정했다. 첫 배포는 PO의 Pages Source 설정 후.
 - **PO 승인 필요 지점:** ① pages.yml 배포 job 권한(`pages: write`, `id-token: write`) ② 저장소 공개 전환 (직전 secret-scan CLEAN) ③ Settings → Pages Source를 "GitHub Actions"로 (PO 직접) ④ 공개 전환 때 main 브랜치 보호.
 - 위험: 공개 저장소 60일 무활동 시 예약 실행 꺼짐 (자동 유지 우회 안 함). [미확인] 비공개 무료 플랜 월 Actions 한도.
 
@@ -438,7 +438,7 @@ pages.yml (schedule + 수동 실행) : ruff → pytest → 수집·빌드(_site/
 | 8 | architect | `claude/ui-design` | 탭·배너·배지·워터마크 배치, 색, 차트 구성 문서 + 정적 목업 | PO가 디자인 최종안 승인 |
 | 9 | builder | `claude/web-page` | site/ HTML·CSS·JS(§2 JS 표), Chart.js 사본+LICENSE, en.json | 로컬 서버 §7 수동 확인 항목 전부, 콘솔 오류 0, 스크린샷 보고 |
 | 10 | clerk | `claude/i18n-fr-ko` | en.json 기준 fr/ko 번역 (v2 키 포함) | test_i18n 통과 |
-| 11 | builder | `claude/pages-build` | pages.yml 6a | 수동 실행 성공 로그, 429 여부 보고 |
+| 11 | builder | `claude/pages-build` | pages.yml 6a | 수동 실행 성공 로그 보고 (429 여부는 재시도 로그 추가 후 확인) |
 | 12 | clerk | `claude/readme-sources` | README 출처·라이선스, 교통·자전거는 "DEMO, 실데이터 개발 예정"으로 표기, 상태표 갱신 | 001 문구와 일치, 미구현은 "개발 예정" |
 | 13 | builder | `claude/pages-deploy` | pages.yml 6b 배포 job | **PO 승인(권한·공개 전환) 후에만 시작.** 공개 URL에서 화면 확인 |
 
