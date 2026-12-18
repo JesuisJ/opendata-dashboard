@@ -3,6 +3,10 @@
 TOP_COUNT = 10
 
 
+def _bikes(station: dict) -> int:
+    return station["mechanical"] + station["ebike"]
+
+
 def summarize_snapshot(stations: list[dict]) -> dict:
     mechanical = sum(s["mechanical"] for s in stations)
     ebike = sum(s["ebike"] for s in stations)
@@ -14,6 +18,7 @@ def summarize_snapshot(stations: list[dict]) -> dict:
         "docks": sum(s["docks"] for s in stations),
         "empty_stations": sum(1 for s in stations if s["mechanical"] + s["ebike"] == 0),
         "full_stations": sum(1 for s in stations if s["docks"] == 0),
+        "partial_stations": sum(1 for s in stations if _bikes(s) > 0 and s["docks"] > 0),
     }
 
 

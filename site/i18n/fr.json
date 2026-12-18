@@ -83,7 +83,7 @@
   "bikes.status.partial": "Quelques vélos",
   "bikes.status.full": "Aucune borne libre",
   "bikes.scope_demo": "Valeurs d'échantillon générées par ce site · un relevé",
-  "bikes.excluded_note": "{count} stations écartées (hors service, location impossible ou sans relevé récent).",
+  "bikes.excluded_note": "{count} stations écartées (hors service, location impossible ou sans relevé récent ou données incomplètes).",
   "attribution.bikes": "Vélos en libre-service : Données Vélib' Métropole / Ville de Paris, ODbL (flux GBFS). Un relevé pris à la construction de la page, pas un historique.",
   "attribution.demo_bikes": "Les valeurs de vélos en libre-service sont des échantillons générés par ce site. Ce ne sont pas des données Vélib'."
 }

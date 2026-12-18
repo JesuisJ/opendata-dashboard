@@ -33,6 +33,8 @@ EAQI_BANDS = (
 EAQI_LAST_BAND = "extremely_poor"
 
 
+# Reference implementation of the EAQI band rule mirrored in site/js/charts_weather.js.
+# Not used by the pipeline; tests pin the shared rule.
 def eaqi_band(value) -> str | None:
     """Band key for an EAQI value; None for None. Edges belong to the lower band."""
     if value is None:

@@ -33,3 +33,10 @@ def test_top_includes_real_docks():
     top = top_stations([r])[0]
     assert top["docks"] == 9
     assert set(top) == {"id", "name", "mechanical", "ebike", "docks", "capacity"}
+
+
+def test_partial_counts_zero_bike_zero_dock_station_once():
+    broken = {"id": "z", "name": "z", "capacity": 20, "mechanical": 0, "ebike": 0, "docks": 0}
+    rows = [broken, row("a", 0, 0), row("b", 10, 10), row("c", 3, 1)]
+    s = summarize_snapshot(rows)
+    assert (s["empty_stations"], s["full_stations"], s["partial_stations"]) == (2, 2, 1)

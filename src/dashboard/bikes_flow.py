@@ -43,13 +43,27 @@ def _iso(seconds: int) -> str:
     return datetime.fromtimestamp(seconds, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def build_live_bikes(get_json, raw_dir: Path | None, use_cache: bool, fetched_at: str) -> dict:
+MAX_FEED_AGE_SECONDS = 24 * 3600
+
+
+def _check_fresh(feed_seconds: int, now_utc: datetime | None) -> None:
+    now = now_utc or datetime.now(UTC)
+    age = int(now.timestamp()) - feed_seconds
+    if age > MAX_FEED_AGE_SECONDS:
+        raise ValueError(f"velib: status feed is {age // 3600}h old (limit 24h)")
+
+
+def build_live_bikes(
+    get_json, raw_dir: Path | None, use_cache: bool, fetched_at: str, now_utc=None
+) -> dict:
     if use_cache:
         raw = _load_raw(raw_dir)
     else:
         raw = fetch_velib(get_json)
         if raw_dir is not None:
             _save_raw(raw_dir, raw, fetched_at)
+    if not use_cache:
+        _check_fresh(raw["status"]["lastUpdatedOther"], now_utc)
     rows, excluded = join_stations(raw["information"], raw["status"])
     if not rows:
         raise ValueError("velib: no usable stations after exclusion rules")

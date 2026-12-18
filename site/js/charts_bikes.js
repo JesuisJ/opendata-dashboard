@@ -33,8 +33,9 @@ export function buildTopStationsChart(canvas, section) {
 
 // Station counts: no bike / some bikes / no free dock.
 export function statusCounts(summary) {
-  const { stations, empty_stations: empty, full_stations: full } = summary;
-  return [empty, Math.max(stations - empty - full, 0), full];
+  const { stations, empty_stations: empty, full_stations: full, partial_stations: partial } = summary;
+  const middle = typeof partial === "number" ? partial : Math.max(stations - empty - full, 0);
+  return [empty, middle, full];
 }
 
 export function buildStatusChart(canvas, section) {

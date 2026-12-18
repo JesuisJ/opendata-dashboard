@@ -67,6 +67,7 @@ def test_summary_totals_and_shares():
         "docks": 12 + 20 + 0 + 11,
         "empty_stations": 1,
         "full_stations": 1,
+        "partial_stations": 2,
     }
 
 
