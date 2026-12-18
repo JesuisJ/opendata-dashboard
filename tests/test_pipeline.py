@@ -219,3 +219,76 @@ def test_velib_429_stops_without_output(tmp_path):
     with pytest.raises(RuntimeError):
         run(CONFIG, tmp_path, get, NOW, sleep=lambda s: None)
     assert not list(tmp_path.iterdir())
+
+
+def _history_run(tmp_path, **kw):
+    (tmp_path / "hin").mkdir(exist_ok=True)
+    return _run_live(tmp_path / "out", history=(tmp_path / "hin", tmp_path / "hout"), **kw)
+
+
+def test_history_run_adds_section_and_files(tmp_path):
+    data = _load(_history_run(tmp_path))
+    section = data["sections"]["bikes_history"]
+    assert data["schema_version"] == 4
+    assert section["demo"] is False and section["source"] == "gbfs-velib-history"
+    assert section["days"] == 1 and section["records"][0]["date"] == "2026-12-18"
+    assert (tmp_path / "hout/velib/2026-12.jsonl").exists()
+
+
+def test_history_run_with_use_cache(tmp_path):
+    raw = tmp_path / "raw"
+    _history_run(tmp_path, raw_dir=raw)
+    (tmp_path / "hout2").mkdir()
+    out = run(
+        CONFIG,
+        tmp_path / "out2",
+        None,
+        NOW,
+        raw_dir=raw,
+        use_cache=True,
+        history=(tmp_path / "hin", tmp_path / "hout2"),
+    )
+    assert _load(out)["sections"]["bikes_history"]["days"] == 1
+
+
+def test_no_history_args_no_section(tmp_path):
+    assert "bikes_history" not in _load(_run_live(tmp_path))["sections"]
+
+
+def test_history_not_written_for_demo_bikes(tmp_path):
+    config = tmp_path / "config"
+    shutil.copytree(CONFIG, config)
+    sources = _load(config / "sources.json")
+    sources["bikes"] = "demo"
+    (config / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
+    (tmp_path / "hin").mkdir()
+    out = run(
+        config, tmp_path / "out", fake_get_json(), NOW, sleep=lambda s: None,
+        history=(tmp_path / "hin", tmp_path / "hout"),
+    )  # fmt: skip
+    assert "bikes_history" not in _load(out)["sections"]
+    assert not (tmp_path / "hout").exists()
+
+
+def test_demo_run_never_writes_history(tmp_path):
+    (tmp_path / "hin").mkdir()
+    code = main(
+        ["--demo", "--out", str(tmp_path / "o"), "--history-in", str(tmp_path / "hin"),
+         "--history-out", str(tmp_path / "hout")]
+    )  # fmt: skip
+    assert code == 0 and not (tmp_path / "hout").exists()
+
+
+def test_only_one_history_arg_is_error(tmp_path):
+    with pytest.raises(SystemExit) as exc:
+        main(["--out", str(tmp_path), "--history-in", str(tmp_path)])
+    assert exc.value.code == 2
+
+
+def test_missing_history_dir_exits_one_without_output(tmp_path, capsys):
+    code = main(
+        ["--out", str(tmp_path / "o"), "--history-in", str(tmp_path / "nope"),
+         "--history-out", str(tmp_path / "hout")],
+        get_json=fake_get_json(), now_utc=NOW, sleep=lambda s: None,
+    )  # fmt: skip
+    assert code == 1 and not (tmp_path / "o" / "data" / "dashboard.json").exists()

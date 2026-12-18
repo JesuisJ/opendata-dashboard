@@ -12,7 +12,9 @@ from dashboard.demo.weather import make_demo_weather_rows
 from dashboard.fetch.http import get_json as http_get_json
 from dashboard.fetch.open_meteo import build_air_url, build_weather_url, fetch_city
 from dashboard.fetch.raw_store import load_raw, save_raw, wrap_raw
+from dashboard.history_flow import build_bikes_history
 from dashboard.render.view import (
+    build_bikes_history_section,
     build_city_view,
     build_dashboard,
     build_transport_section,
@@ -140,7 +142,17 @@ def build_bikes(modes, config_dir, request, raw_dir, use_cache, now_utc) -> dict
     return build_live_bikes(request, raw_dir, use_cache, fetched_at, now_utc)
 
 
-def run_live(config_dir, out_dir, get_json, now_utc, raw_dir, use_cache, sleep) -> Path:
+def add_history(sections: dict, history: tuple | None, today: date) -> None:
+    """Add bikes_history for real bike data only. DEMO is never stored."""
+    if history is None or sections["bikes"]["demo"] is not False:
+        return
+    records = build_bikes_history(history[0], history[1], sections["bikes"], today)
+    sections["bikes_history"] = build_bikes_history_section(records, False)
+
+
+def run_live(
+    config_dir, out_dir, get_json, now_utc, raw_dir, use_cache, sleep, history=None
+) -> Path:
     modes = load_sources(config_dir / "sources.json")
     cities = load_cities(config_dir / "cities.json")
     request = get_json if use_cache else throttled(get_json, sleep)
@@ -153,6 +165,7 @@ def run_live(config_dir, out_dir, get_json, now_utc, raw_dir, use_cache, sleep) 
         "transport": build_transport(modes["transport"], lines, dates),
         "bikes": build_bikes(modes, config_dir, request, raw_dir, use_cache, now_utc),
     }
+    add_history(sections, history, today)
     generated_at = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     path = Path(out_dir) / "data" / "dashboard.json"
     write_json(path, build_dashboard(sections, generated_at, WINDOW_DAYS))
@@ -169,6 +182,7 @@ def run(
     raw_dir: Path | None = None,
     use_cache: bool = False,
     sleep=time.sleep,
+    history: tuple | None = None,
 ) -> Path:
     """Run the whole pipeline.
 
@@ -178,7 +192,7 @@ def run(
     if demo:
         return run_demo(config_dir, out_dir)
     raw_dir = None if raw_dir is None else Path(raw_dir)
-    return run_live(config_dir, out_dir, get_json, now_utc, raw_dir, use_cache, sleep)
+    return run_live(config_dir, out_dir, get_json, now_utc, raw_dir, use_cache, sleep, history)
 
 
 def main(
@@ -190,7 +204,12 @@ def main(
     parser.add_argument("--raw-dir", default="build/raw")
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--use-cache", action="store_true", help="read raw files, no requests")
+    parser.add_argument("--history-in", help="directory with stored history (needs --history-out)")
+    parser.add_argument("--history-out", help="directory to write history files into")
     args = parser.parse_args(argv)
+    if bool(args.history_in) != bool(args.history_out):
+        parser.error("--history-in and --history-out must be given together")
+    history = (Path(args.history_in), Path(args.history_out)) if args.history_in else None
     now = now_utc or datetime.now(UTC)
     try:
         path = run(
@@ -202,6 +221,7 @@ def main(
             raw_dir=Path(args.raw_dir),
             use_cache=args.use_cache,
             sleep=sleep,
+            history=history,
         )
     except (NotImplementedError, ValueError, OSError, RuntimeError, KeyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
