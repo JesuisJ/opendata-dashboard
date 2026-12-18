@@ -137,7 +137,7 @@ def build_bikes(modes, config_dir, request, raw_dir, use_cache, now_utc) -> dict
         day = now_utc.date().isoformat()
         return build_demo_bikes(stations, day, now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
     fetched_at = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
-    return build_live_bikes(request, raw_dir, use_cache, fetched_at)
+    return build_live_bikes(request, raw_dir, use_cache, fetched_at, now_utc)
 
 
 def run_live(config_dir, out_dir, get_json, now_utc, raw_dir, use_cache, sleep) -> Path:
@@ -170,7 +170,10 @@ def run(
     use_cache: bool = False,
     sleep=time.sleep,
 ) -> Path:
-    """Run the whole pipeline. Nothing is written unless every step succeeds."""
+    """Run the whole pipeline.
+
+    dashboard.json is written only if every step succeeds (raw files may already be saved).
+    """
     config_dir = Path(config_dir)
     if demo:
         return run_demo(config_dir, out_dir)

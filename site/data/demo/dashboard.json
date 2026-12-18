@@ -16,6 +16,7 @@
         "empty_stations": 0,
         "full_stations": 0,
         "mechanical": 63,
+        "partial_stations": 5,
         "stations": 5
       },
       "top_stations": [

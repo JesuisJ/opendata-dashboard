@@ -4,7 +4,7 @@ import { formatDay, formatNumber, t } from "./i18n.js";
 
 const BANDS = ["good", "fair", "moderate", "poor", "very_poor", "extremely_poor"];
 
-// Band edges are the mockup assumption (0-20, 20-40, 40-60, 60-80, 80-100, over 100). Unconfirmed.
+// Band edges (0-20, 20-40, 40-60, 60-80, 80-100, over 100) are confirmed from the Open-Meteo docs (implementation-design 4-1).
 export function eaqiBandIndex(value) {
   if (value > 100) return 5;
   return Math.min(4, Math.floor(Math.max(0, value - 1e-9) / 20));

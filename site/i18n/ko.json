@@ -84,7 +84,7 @@
   "bikes.status.partial": "일부 있음",
   "bikes.status.full": "빈 거치대 없음",
   "bikes.scope_demo": "이 사이트가 만든 샘플 값 · 스냅샷 1회",
-  "bikes.excluded_note": "대여소 {count}곳 제외 (운영 중단, 대여 불가, 최근 보고 없음).",
+  "bikes.excluded_note": "대여소 {count}곳 제외 (운영 중단, 대여 불가, 최근 보고 없음, 데이터 불완전).",
   "attribution.bikes": "공유 자전거: Données Vélib' Métropole / Ville de Paris, ODbL (GBFS 피드). 페이지 빌드 시점의 스냅샷 1회이며 이력이 아닙니다.",
   "attribution.demo_bikes": "공유 자전거 값은 이 사이트가 만든 샘플입니다. Vélib' 데이터가 아닙니다."
 }
