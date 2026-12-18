@@ -230,7 +230,7 @@ v1과 같음. 날씨·대기질만 있다. 교통·자전거는 DEMO라 원본�
 ### 3-5. 자전거 스냅샷 (schema_version 3, 결정 010)
 
 - 이 절이 위 3-3의 `bikes` 예시를 대체한다. 날짜 배열·추세 없음.
-- `bikes`: `demo`, `source`(`gbfs-velib` / `demo-bikes`), `scope`, `snapshot: "current"`, `as_of`(피드 시각 UTC), `excluded_stations`, `summary`(`stations`, `bikes`, `mechanical`, `ebike`, `docks`, `empty_stations`, `full_stations`), `top_stations`(상위 10, `id`, `name`, `mechanical`, `ebike`, `capacity`).
+- `bikes`: `demo`, `source`(`gbfs-velib` / `demo-bikes`), `scope`, `snapshot: "current"`, `as_of`(피드 시각 UTC), `excluded_stations`, `summary`(`stations`, `bikes`, `mechanical`, `ebike`, `docks`, `empty_stations`, `full_stations`), `top_stations`(상위 10, `id`, `name`, `mechanical`, `ebike`, `docks`, `capacity`).
 - 코드: `fetch/velib.py`(요청 2회), `transform/velib.py`(합치기와 제외 규칙), `transform/bikes.py`(요약), `bikes_flow.py`(섹션 조립, 원본 저장·캐시), `demo/bikes.py`(DEMO 행). 행 계약은 `transform/mobility_rows.validate_station_rows`.
 
 ### 3-4. DEMO 규칙 (v1 규칙 교체)

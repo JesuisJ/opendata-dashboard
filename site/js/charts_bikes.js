@@ -4,7 +4,8 @@ import { formatNumber, t } from "./i18n.js";
 
 function topRow(station) {
   const used = station.mechanical + station.ebike;
-  return { ...station, used, empty: Math.max(station.capacity - used, 0) };
+  const free = typeof station.docks === "number" ? station.docks : Math.max(station.capacity - used, 0);
+  return { ...station, used, empty: free };
 }
 
 // Stack segment: 2px gap on its left edge, rounded right end (not on the first segment).

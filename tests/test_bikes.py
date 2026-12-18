@@ -25,3 +25,11 @@ def test_top_limits_count():
     rows = [row(str(i), i, 0) for i in range(15)]
     assert len(top_stations(rows)) == 10
     assert top_stations(rows)[0]["id"] == "14"
+
+
+def test_top_includes_real_docks():
+    r = row("a", 5, 2, cap=20)
+    r["docks"] = 9  # differs from capacity - bikes (out-of-service docks)
+    top = top_stations([r])[0]
+    assert top["docks"] == 9
+    assert set(top) == {"id", "name", "mechanical", "ebike", "docks", "capacity"}
