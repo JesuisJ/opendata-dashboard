@@ -10,14 +10,13 @@
 
 | 기능 | 상태 |
 |---|---|
-| 날씨·대기질 실데이터 수집 (Open-Meteo) | 구현됨 (`scripts/build_site.sh`로 `_site/` 빌드, Actions 수동 실행은 `pages.yml`) |
-| 데이터 계산, 요약 (DEMO 데이터 기준) | 구현됨 (DEMO) |
+| 날씨·대기질 실데이터 수집 (Open-Meteo) | 구현됨 (`scripts/build_site.sh`로 `_site/` 빌드, Actions 예약·수동 실행은 `pages.yml`) |
+| 데이터 계산, 요약 | 구현됨 (날씨·대기질·자전거는 실데이터, 교통 장애는 DEMO) |
 | 교통 장애 (파리, IDFM) | 구현됨 (DEMO), 실데이터는 개발 예정 |
 | 공유 자전거 (파리, Vélib') | 구현됨 (실데이터, 현재 시점 스냅샷 1회. 추세·이력은 없음) |
-| 그래프 웹사이트 (EN/FR/KO) | 구현됨 (DEMO, 로컬에서 확인) |
-| 테스트·린트 (PR마다 CI 실행) | 구현됨 (`.github/workflows/ci.yml`) |
-| 사이트 빌드 수동 실행 (아티팩트만, 배포 없음) | 구현됨 (`.github/workflows/pages.yml`의 build job, 수동 실행도 가능) |
-| 매일 예약 실행 (05:17 UTC) | 구현됨 (`pages.yml`). 첫 예약 실행 로그는 아직 확인 전 |
+| 그래프 웹사이트 (EN/FR/KO) | 구현됨 (GitHub Pages 게시, 교통 장애 탭만 DEMO) |
+| 테스트·린트·포맷 검사 (PR마다 CI 실행) | 구현됨 (`.github/workflows/ci.yml`) |
+| 매일 예약 실행 (05:17 UTC) | 구현됨 (`pages.yml`). 첫 예약 실행(2026-12-19 05:17 UTC 예정) 로그는 아직 확인 전. main 병합만으로는 사이트가 다시 배포되지 않음 (다음 예약 실행 또는 수동 실행 때 반영) |
 | GitHub Pages 배포 | 구현됨. 2026-12-18 수동 실행으로 첫 배포 성공 (빌드·deploy 모두 성공) |
 
 ## 로컬에서 보기
