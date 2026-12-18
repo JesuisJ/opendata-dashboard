@@ -1,5 +1,6 @@
 """Tests for fetch/http.py. Fake opener and sleep: no real network, no real waiting."""
 
+import http.client as http_client
 import io
 import urllib.error
 
@@ -148,3 +149,20 @@ def test_retry_is_logged_to_stderr(capsys):
 def test_no_stderr_output_on_first_try_success(capsys):
     run(FakeOpener(FakeResponse()))
     assert capsys.readouterr().err == ""
+
+
+def test_connection_error_reason_is_logged(capsys):
+    opener = FakeOpener(urllib.error.URLError("connection reset"), FakeResponse())
+    run(opener)
+    err = capsys.readouterr().err
+    assert "status=0" in err
+    assert "reason=URLError:" in err
+    assert "connection reset" in err
+
+
+def test_incomplete_read_is_retried(capsys):
+    opener = FakeOpener(http_client.IncompleteRead(b"ab"), FakeResponse())
+    result, sleeps = run(opener)
+    assert result == {"ok": True}
+    assert sleeps == [2.0]
+    assert "IncompleteRead" in capsys.readouterr().err
