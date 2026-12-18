@@ -3,7 +3,7 @@
 ## About This Project - 프로젝트 개요
 
 - 용도: 매일 예약 실행으로 공공 데이터를 모아 그래프가 있는 정적 웹사이트로 자동 게시한다.
-- 스택: GitHub Actions(예약 실행) + GitHub Pages(정적 사이트). 언어와 프레임워크는 미정 (architect 비교안 → PO 결정).
+- 스택: GitHub Actions(예약 실행) + GitHub Pages(정적 사이트). 언어: Python 3.12(수집·계산) + 순수 JS·Chart.js(화면), 빌드 단계 없음 (`docs/decisions/002-stack.md`).
 - 진짜 목적: PO가 모델(haiku/sonnet/opus)과 effort를 상황에 맞게 고르는 연습. 토큰은 아끼되, 에이전트 구조는 최대한 활용해서 배운다.
 - 역할: 사용자 = PO(검수, 승인, 방향 결정). Claude = 개발, 디자인, QA, 문서. PO에게 코드 작성을 요구하지 않는다.
 - 상세: `context/project-overview.md`, `context/roadmap.md`
@@ -67,7 +67,13 @@ ruff format --check .       # 포맷 검사
 pytest                      # 테스트 (네트워크 차단됨)
 ```
 
-개발 서버와 빌드 명령은 해당 작업 구현 후 추가한다.
+빌드와 미리보기:
+
+```bash
+sh scripts/build_site.sh                               # 실데이터로 _site/ 빌드 (Open-Meteo 10회 + Vélib' 2회 호출)
+PYTHONPATH=src python -m dashboard.pipeline --demo --out site  # DEMO 파일 다시 만들기 (네트워크 없음)
+python -m http.server 8000 -d _site                    # 미리보기 (DEMO는 -d site)
+```
 
 ## 우리끼리 정한 규칙
 

@@ -12,6 +12,7 @@ logs/
 
 # Claude Code local settings
 .claude/settings.local.json
+.claude/worktrees/
 
 # OS / editors
 .DS_Store
