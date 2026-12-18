@@ -5,6 +5,7 @@
 - 상태: 초안 v2 (architect, 2026-12-17). 구현 전 설계. 코드는 아직 없다.
 - 전제: `docs/decisions/001-data-source.md`, `docs/decisions/002-stack.md`, `docs/decisions/003-cities.md`
 - v2 변경: PO 결정으로 교통 장애(IDFM PRIM)와 공유 자전거(Vélib' GBFS)를 **DEMO 전용**으로 추가. 실제 수집 코드는 범위 밖 ("개발 예정"). 나중에 실데이터로 바꿀 수 있는 구조로 설계한다.
+- **비용 제약 (PO 결정, `docs/decisions/008-free-only.md`):** 이 설계의 모든 구성요소는 무료 한도 안에서만 쓴다. Open-Meteo는 무료 티어(비상업), GitHub Actions와 Pages는 공개 저장소의 무료 사용량, Chart.js는 MIT 로컬 사본이다. 유료 플랜·유료 API·결제가 필요한 기능은 설계에 넣지 않는다. 한도(예: Open-Meteo 일 10,000회, Actions 사용량)에 막히면 우회하지 않고 멈춰서 PO에게 보고한다.
 - 표기: **[미확인]** = 공식 자료나 실제 호출로 아직 확인하지 않은 것. 구현 작업에서 확인하고 이 문서를 고친다.
 
 ## 1. 디렉터리/파일 구조
