@@ -1,4 +1,4 @@
-"""Weather city summary (minimal; EAQI bands come with the transform task)."""
+"""Weather city summary: means, maxima and EAQI bands."""
 
 
 def mean_or_none(values: list) -> float | None:
@@ -20,3 +20,35 @@ def summarize_city(series: dict[str, list]) -> dict:
         "pm25_mean": mean_or_none(series["pm25_mean"]),
         "eaqi_max": max_or_none(series["eaqi_max"]),
     }
+
+
+# Upper bounds (inclusive) of the EAQI bands. Source: design doc section 4-1.
+EAQI_BANDS = (
+    ("good", 20),
+    ("fair", 40),
+    ("moderate", 60),
+    ("poor", 80),
+    ("very_poor", 100),
+)
+EAQI_LAST_BAND = "extremely_poor"
+
+
+def eaqi_band(value) -> str | None:
+    """Band key for an EAQI value; None for None. Edges belong to the lower band."""
+    if value is None:
+        return None
+    for key, upper in EAQI_BANDS:
+        if value <= upper:
+            return key
+    return EAQI_LAST_BAND
+
+
+def count_bands(values: list) -> dict[str, int]:
+    """Days per band, all six keys present, None skipped."""
+    counts = {key: 0 for key, _ in EAQI_BANDS}
+    counts[EAQI_LAST_BAND] = 0
+    for v in values:
+        band = eaqi_band(v)
+        if band is not None:
+            counts[band] += 1
+    return counts
