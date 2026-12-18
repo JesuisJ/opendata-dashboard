@@ -123,3 +123,14 @@ def test_request_has_no_api_key():
     assert sent.full_url == URL
     assert "key" not in sent.full_url.lower()
     assert "authorization" not in {k.lower() for k in sent.headers}
+
+
+def test_error_message_names_the_failed_url():
+    opener = FakeOpener(http_error(429), http_error(429), http_error(429))
+    with pytest.raises(RuntimeError, match="429") as info:
+        http.get_json(URL, opener=opener, sleep=lambda _s: None)
+    assert URL in str(info.value)
+    opener = FakeOpener(http_error(404))
+    with pytest.raises(RuntimeError) as info:
+        http.get_json(URL, opener=opener, sleep=lambda _s: None)
+    assert URL in str(info.value)

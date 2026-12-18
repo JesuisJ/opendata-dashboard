@@ -7,7 +7,10 @@ import { applyTranslations, detectLanguage, loadLocale } from "./i18n.js";
 import { renderPanel } from "./panels.js";
 import { destroyCharts, renderAttribution, renderLanguageSelector, renderTabs, renderUpdatedAt, stateBox } from "./ui.js";
 
-const DATA_URL = "data/demo/dashboard.json";
+const DATA_URL = "data/dashboard.json";
+// Local preview only (`--demo` output). Its sections are all marked DEMO on screen.
+// The published _site/ has no demo file, so a missing real file shows the error state.
+const DEMO_DATA_URL = "data/demo/dashboard.json";
 const state = { lang: "en", dashboard: null, cityId: null, charts: [] };
 
 function tabFromHash() {
@@ -52,11 +55,19 @@ async function setLanguage(lang) {
   render();
 }
 
+async function loadDemoOrNull() {
+  try {
+    return await loadDashboard(DEMO_DATA_URL);
+  } catch {
+    return null;
+  }
+}
+
 async function start() {
   try {
     state.dashboard = await loadDashboard(DATA_URL);
   } catch {
-    state.dashboard = null;
+    state.dashboard = await loadDemoOrNull();
   }
   render();
 }

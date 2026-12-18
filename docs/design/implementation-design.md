@@ -248,7 +248,8 @@ v1과 같음. 요약:
 - [확인됨 2026-12-18, fixture 녹화] `past_days=31` 허용 (날씨 daily 32일, 대기질 hourly 768시간 = 32일×24, 대기질 API도 지원). 서울 대기질 제공 O, PM2.5·EAQI에 null 없음. 단위: °C, mm, µg/m³, EAQI (유럽 대기질 지수).
 - [확인됨 2026-12-18] EAQI 등급 경계: Good 0-20, Fair 20-40, Moderate 40-60, Poor 60-80, Very poor 80-100, Extremely poor >100. 출처: https://open-meteo.com/en/docs/air-quality-api (Open-Meteo 공식 문서). 문서는 경계값(20, 40 ...)을 두 등급에 겹쳐 적고 ">100"만 명시하므로, 구현은 **경계값을 낮은 등급에 넣는다** (20=Good, 100=Very poor, 101=Extremely poor). 이 겹침 처리는 문서에 명시된 규칙이 아니라 구현 결정이다. `site/js/charts_weather.js`의 `eaqiBandIndex`도 같은 규칙이다.
 - 일별 변환: 하루 24시간 중 유효 값이 18시간 미만이면 그날 PM2.5·EAQI는 null (임계값은 구현 결정, `transform/daily.py`의 `MIN_VALID_HOURS`).
-- [미확인] 부산 대기질 값 제공 여부, 요청 가중치 계산 방식, Actions 공유 IP 429. 확인 시점은 작업 11.
+- [확인됨 2026-12-18, 작업 11 실호출 10회 전부 200] 부산 대기질 제공 O: 서울·부산 모두 PM2.5·EAQI 30일 중 null 0개. 컨테이너에서 재시도·429 없음.
+- [미확인] 요청 가중치 계산 방식, 실제 Actions 러너(공유 IP)에서의 429, 월 Actions 한도. 병합 후 pages.yml 수동 실행으로 확인.
 
 ### 4-2. 교통 장애 (DEMO 전용)
 

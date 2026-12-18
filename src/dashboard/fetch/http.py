@@ -60,9 +60,11 @@ def get_json(url: str, *, opener=None, sleep=time.sleep, max_attempts: int = 3) 
         if status == 200:
             return json.loads(body)
         if status != 0 and not _is_retryable(status):
-            raise RuntimeError(f"HTTP {status} (not retried)")
+            raise RuntimeError(f"HTTP {status} (not retried) for {url}")
         if attempt == max_attempts:
             break
         retry_after = parse_retry_after(_header(headers, "Retry-After"))
         sleep(compute_wait(attempt, retry_after))
-    raise RuntimeError(f"Request failed after {max_attempts} attempts (last status {status})")
+    raise RuntimeError(
+        f"Request failed after {max_attempts} attempts (last status {status}) for {url}"
+    )
