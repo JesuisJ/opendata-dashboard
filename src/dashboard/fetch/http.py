@@ -4,7 +4,6 @@ import json
 import time
 import urllib.error
 import urllib.request
-from urllib.request import urlopen
 
 USER_AGENT = "opendata-dashboard/0.1"
 MAX_WAIT_SECONDS = 60.0
@@ -49,8 +48,10 @@ def _header(headers: dict, name: str) -> str | None:
     return None
 
 
-def get_json(url: str, *, opener=urlopen, sleep=time.sleep, max_attempts: int = 3) -> dict:
+def get_json(url: str, *, opener=None, sleep=time.sleep, max_attempts: int = 3) -> dict:
     """GET a JSON object. Retry 429/5xx/connection errors; other 4xx fail at once."""
+    if opener is None:
+        opener = urllib.request.urlopen  # looked up at call time, so tests can block it
     for attempt in range(1, max_attempts + 1):
         try:
             status, headers, body = request_once(url, opener)
