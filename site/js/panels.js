@@ -6,6 +6,7 @@ import { getSection, hasAirData, isSectionUsable, pickCity } from "./data.js";
 import { renderDemoBadge, isDemo } from "./demo.js";
 import { clear, h, icon } from "./dom.js";
 import { format, formatDateTime, formatNumber, t } from "./i18n.js";
+import { dailyTotalTable, countLabel, eaqiTable, lineTotalsTable, periodLabel, pm25Table, precipTable, statusTable, stationsLabel, tableDetails, temperatureTable, topStationsTable, weekdayTable } from "./tables.js";
 import { renderCitySelector, renderSummaryCards, stateBox, tabLabel } from "./ui.js";
 
 const SECTION_ICON = { weather: "weather", transport: "train", bikes: "bike" };
@@ -18,11 +19,13 @@ function panelHead(name, section, scopeIcon, scopeText) {
 }
 
 // Chart card with a canvas. Returns { figure, canvas }.
-function chartCard({ titleKey, unit, section, wide = false, size = "", legend = null }) {
+// `label` is the canvas aria-label; `table` is { headers, rows } for the "View as table" block.
+function chartCard({ titleKey, unit, section, wide = false, size = "", legend = null, label = null, table = null }) {
   const title = h("h3", {}, h("span", {}, t(titleKey)));
   renderDemoBadge(title, section);
-  const canvas = h("canvas", { "aria-label": t(titleKey) });
+  const canvas = h("canvas", { role: "img", "aria-label": label ?? t(titleKey) });
   const figure = h("figure", { class: `chart${wide ? " wide" : ""}` }, title, unit ? h("div", { class: "unit" }, unit) : null, legend, h("div", { class: `plot ${size}`.trim() }, canvas));
+  if (table) figure.append(tableDetails({ titleKey, section, ...table }));
   return { figure, canvas };
 }
 
@@ -36,14 +39,16 @@ function emptyAirCard(titleKey, section, wide) {
 function weatherCharts(section, city, charts) {
   const grid = h("div", { class: "grid" });
   const add = (card, build) => { grid.append(card.figure); charts.push(build(card.canvas, section, city)); };
-  add(chartCard({ titleKey: "chart.temperature.title", unit: "°C", section, wide: true, size: "tall" }), buildTemperatureChart);
-  add(chartCard({ titleKey: "chart.precip.title", unit: "mm", section }), buildPrecipChart);
+  const days = (key) => ({ label: periodLabel(key, city.dates) });
+  add(chartCard({ titleKey: "chart.temperature.title", unit: "°C", section, wide: true, size: "tall", ...days("chart.temperature.title"), table: temperatureTable(section, city) }), buildTemperatureChart);
+  add(chartCard({ titleKey: "chart.precip.title", unit: "mm", section, ...days("chart.precip.title"), table: precipTable(section, city) }), buildPrecipChart);
   if (!hasAirData(city)) {
     grid.append(emptyAirCard("chart.pm25.title", section, false), emptyAirCard("chart.eaqi.title", section, true));
     return grid;
   }
-  add(chartCard({ titleKey: "chart.pm25.title", unit: "µg/m³", section }), buildPm25Chart);
-  const eaqi = chartCard({ titleKey: "chart.eaqi.title", unit: t("chart.eaqi.axis"), section, wide: true });
+  add(chartCard({ titleKey: "chart.pm25.title", unit: "µg/m³", section, ...days("chart.pm25.title"), table: pm25Table(section, city) }), buildPm25Chart);
+  const eaqiLabel = periodLabel("chart.eaqi.title", city.dates);
+  const eaqi = chartCard({ titleKey: "chart.eaqi.title", unit: t("chart.eaqi.axis"), section, wide: true, label: eaqiLabel, table: eaqiTable(section, city) });
   eaqi.figure.append(h("figcaption", {}, t("chart.eaqi.note")));
   add(eaqi, buildEaqiChart);
   return grid;
@@ -69,9 +74,9 @@ function renderTransport(host, dashboard, ctx) {
   renderSummaryCards(cards, "transport", section);
   const grid = h("div", { class: "grid" });
   const parts = [
-    [{ titleKey: "chart.transport_by_line.title", unit: t("chart.transport_by_line.axis") }, buildLineTotalsChart],
-    [{ titleKey: "chart.transport_weekday.title", unit: t("chart.transport_weekday.axis") }, buildWeekdayChart],
-    [{ titleKey: "chart.transport_daily.title", unit: t("chart.transport_daily.axis"), wide: true }, buildDailyTotalChart],
+    [{ titleKey: "chart.transport_by_line.title", unit: t("chart.transport_by_line.axis"), label: countLabel("chart.transport_by_line.title", section.lines.length), table: lineTotalsTable(section) }, buildLineTotalsChart],
+    [{ titleKey: "chart.transport_weekday.title", unit: t("chart.transport_weekday.axis"), label: periodLabel("chart.transport_weekday.title", section.dates), table: weekdayTable(section) }, buildWeekdayChart],
+    [{ titleKey: "chart.transport_daily.title", unit: t("chart.transport_daily.axis"), wide: true, label: periodLabel("chart.transport_daily.title", section.dates), table: dailyTotalTable(section) }, buildDailyTotalChart],
   ];
   parts.forEach(([spec, build]) => {
     const card = chartCard({ ...spec, section, size: spec.wide ? "" : "tall" });
@@ -91,8 +96,10 @@ function renderBikes(host, dashboard, ctx) {
   const cards = h("div", { class: "cards" });
   renderSummaryCards(cards, "bikes", section);
   const unit = format("bikes.top_unit", { datetime: formatDateTime(section.as_of) });
-  const top = chartCard({ titleKey: "chart.bikes_top.title", unit, section, wide: true, size: "tall" });
-  const status = chartCard({ titleKey: "chart.bikes_status.title", unit: t("chart.bikes_status.axis"), section, wide: true });
+  const topLabel = stationsLabel("chart.bikes_top.title", section.top_stations.length, section.as_of);
+  const top = chartCard({ titleKey: "chart.bikes_top.title", unit, section, wide: true, size: "tall", label: topLabel, table: topStationsTable(section) });
+  const statusLabel = countLabel("chart.bikes_status.title", 3);
+  const status = chartCard({ titleKey: "chart.bikes_status.title", unit: t("chart.bikes_status.axis"), section, wide: true, label: statusLabel, table: statusTable(section) });
   ctx.charts.push(buildTopStationsChart(top.canvas, section), buildStatusChart(status.canvas, section));
   const note = h("p", { class: "note" }, format("bikes.excluded_note", { count: formatNumber(section.excluded_stations ?? 0, 0) }));
   host.append(cards, h("div", { class: "grid" }, top.figure, status.figure), note);

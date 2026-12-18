@@ -2,7 +2,7 @@
 import { baseOptions, color, dateScale, highlightGradient, lineDataset, makeChart, nameScale, peakIndex, valueScale } from "./charts_common.js";
 import { formatDay, formatNumber, t } from "./i18n.js";
 
-const BANDS = ["good", "fair", "moderate", "poor", "very_poor", "extremely_poor"];
+export const BANDS = ["good", "fair", "moderate", "poor", "very_poor", "extremely_poor"];
 
 // Band edges are the mockup assumption (0-20, 20-40, 40-60, 60-80, 80-100, over 100). Unconfirmed.
 export function eaqiBandIndex(value) {
