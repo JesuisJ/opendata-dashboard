@@ -42,7 +42,7 @@
 
 - IMPORTANT: 비밀정보 검사(`sh scripts/secret-scan.sh`)가 `SECRET SCAN: CLEAN`이 아니면 push하지 않는다.
 - IMPORTANT: 검사와 push를 한 명령으로 잇지 않는다. 결과를 본 다음 push한다.
-- IMPORTANT: `main`에 직접 push하거나 병합하지 않는다. 병합은 PO가 한다.
+- IMPORTANT: `main`에 직접 push하거나 병합하지 않는다. 병합은 PO가 한다. (예외: 문서만 바꾸는 PR은 `.claude/rules/approval.md` 참조)
 - IMPORTANT: API 키, 토큰, 개인정보, 로컬 절대경로를 커밋하지 않는다. 권한을 우회하지 않는다.
 - IMPORTANT: 유료 플랜, 유료 서비스, 유료 API는 쓰지 않는다. 무료 한도 안에서만 진행한다. 한도에 막히면 우회하지 말고 멈춰서 보고한다.
 - IMPORTANT: 삭제, force-push, 이력 변경, 저장소 공개 전환은 PO 승인 없이 하지 않는다.
