@@ -1,12 +1,13 @@
 // Builds the content of one tab: panel head, cards, chart cards. Wires data to charts.
 import { buildStatusChart, buildTopStationsChart } from "./charts_bikes.js";
+import { buildBikesTrendChart, buildStationsTrendChart } from "./charts_history.js";
 import { buildDailyTotalChart, buildLineTotalsChart, buildWeekdayChart } from "./charts_transport.js";
 import { buildEaqiChart, buildPm25Chart, buildPrecipChart, buildTemperatureChart } from "./charts_weather.js";
 import { getSection, hasAirData, isSectionUsable, pickCity } from "./data.js";
 import { renderDemoBadge, isDemo } from "./demo.js";
 import { clear, h, icon } from "./dom.js";
 import { format, formatDateTime, formatNumber, t } from "./i18n.js";
-import { dailyTotalTable, countLabel, eaqiTable, lineTotalsTable, periodLabel, pm25Table, precipTable, statusTable, stationsLabel, tableDetails, temperatureTable, topStationsTable, weekdayTable } from "./tables.js";
+import { bikesTrendTable, dailyTotalTable, countLabel, eaqiTable, lineTotalsTable, periodLabel, pm25Table, precipTable, statusTable, stationsTrendTable, stationsLabel, tableDetails, temperatureTable, topStationsTable, weekdayTable } from "./tables.js";
 import { renderCitySelector, renderSummaryCards, stateBox, tabLabel } from "./ui.js";
 
 const SECTION_ICON = { weather: "weather", transport: "train", bikes: "bike" };
@@ -90,6 +91,27 @@ function bikesScope(section) {
   return section.demo === false ? t("bikes.scope") : t("bikes.scope_demo");
 }
 
+function emptyHistoryCard(titleKey, section, days) {
+  const title = h("h3", {}, h("span", {}, t(titleKey)));
+  renderDemoBadge(title, section);
+  const box = stateBox({ iconId: "empty", titleText: format("history.building", { days: formatNumber(days, 0) }) });
+  return h("figure", { class: "chart wide" }, title, box);
+}
+
+// Two history cards below the snapshot charts. No section: nothing. Fewer than 2 days: notice boxes.
+function historyCards(dashboard, ctx) {
+  const section = getSection(dashboard, "bikes_history");
+  if (!section || !Array.isArray(section.records)) return [];
+  const days = section.records.length;
+  const titles = ["history.bikes.title", "history.stations.title"];
+  if (days < 2) return titles.map((key) => emptyHistoryCard(key, section, days));
+  const label = (key) => ({ label: periodLabel(key, section.records.map((r) => r.date)) });
+  const trend = chartCard({ titleKey: titles[0], unit: t("history.bikes.unit"), section, wide: true, ...label(titles[0]), table: bikesTrendTable(section) });
+  const stations = chartCard({ titleKey: titles[1], unit: t("chart.bikes_status.axis"), section, wide: true, ...label(titles[1]), table: stationsTrendTable(section) });
+  ctx.charts.push(buildBikesTrendChart(trend.canvas, section), buildStationsTrendChart(stations.canvas, section));
+  return [trend.figure, stations.figure];
+}
+
 function renderBikes(host, dashboard, ctx) {
   const section = getSection(dashboard, "bikes");
   host.append(panelHead("bikes", section, section.demo === false ? "source" : "info", bikesScope(section)));
@@ -102,7 +124,7 @@ function renderBikes(host, dashboard, ctx) {
   const status = chartCard({ titleKey: "chart.bikes_status.title", unit: t("chart.bikes_status.axis"), section, wide: true, label: statusLabel, table: statusTable(section) });
   ctx.charts.push(buildTopStationsChart(top.canvas, section), buildStatusChart(status.canvas, section));
   const note = h("p", { class: "note" }, format("bikes.excluded_note", { count: formatNumber(section.excluded_stations ?? 0, 0) }));
-  host.append(cards, h("div", { class: "grid" }, top.figure, status.figure), note);
+  host.append(cards, h("div", { class: "grid" }, top.figure, status.figure, ...historyCards(dashboard, ctx)), note);
 }
 
 const RENDERERS = { weather: renderWeather, transport: renderTransport, bikes: renderBikes };

@@ -54,7 +54,7 @@
   "transport.top_count": "{count} perturbations",
   "transport.mode.metro": "Métro",
   "transport.mode.rer": "RER",
-  "bikes.scope": "Source : données ouvertes Vélib' Métropole (GBFS) · un relevé actuel, sans historique",
+  "bikes.scope": "Source : données ouvertes Vélib' Métropole (GBFS) · relevé actuel et historique quotidien",
   "bikes.type.mechanical": "Mécanique",
   "bikes.type.ebike": "Électrique",
   "bikes.empty_docks": "Bornes vides",
@@ -85,7 +85,7 @@
   "bikes.status.full": "Aucune borne libre",
   "bikes.scope_demo": "Valeurs d'échantillon générées par ce site · un relevé",
   "bikes.excluded_note": "{count} stations écartées (hors service, location impossible ou sans relevé récent ou données incomplètes).",
-  "attribution.bikes": "Vélos en libre-service : Données Vélib' Métropole / Ville de Paris, ODbL (flux GBFS). Un relevé pris à la construction de la page, pas un historique.",
+  "attribution.bikes": "Vélos en libre-service : Données Vélib' Métropole / Ville de Paris, ODbL (flux GBFS). Les valeurs actuelles sont un relevé pris à la construction de la page ; l'historique garde un résumé par jour.",
   "attribution.demo_bikes": "Les valeurs de vélos en libre-service sont des échantillons générés par ce site. Ce ne sont pas des données Vélib'.",
   "table.show": "Voir sous forme de tableau",
   "table.date": "Date",
@@ -100,5 +100,11 @@
   "table.status": "État",
   "chart.period": "Du {from} au {to}",
   "chart.aria.items": "{count} catégories",
-  "chart.aria.stations": "Top {count} stations, au {datetime} UTC"
+  "chart.aria.stations": "Top {count} stations, au {datetime} UTC",
+  "history.bikes.title": "Vélos disponibles, 30 derniers jours",
+  "history.stations.title": "Stations vides et pleines, 30 derniers jours",
+  "history.bikes.unit": "Vélos, une valeur par jour",
+  "history.bikes_total": "Vélos disponibles",
+  "history.as_of": "Heure du flux : {datetime} UTC",
+  "history.building": "L'historique se constitue : {days} sur 30 jours pour l'instant. Un point s'ajoute chaque jour."
 }

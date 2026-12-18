@@ -8,6 +8,7 @@ from pathlib import Path
 
 from dashboard.bikes_flow import build_demo_bikes, build_live_bikes
 from dashboard.config import load_cities, load_lines, load_sources, load_stations
+from dashboard.demo.bikes_history import make_demo_history
 from dashboard.demo.weather import make_demo_weather_rows
 from dashboard.fetch.http import get_json as http_get_json
 from dashboard.fetch.open_meteo import build_air_url, build_weather_url, fetch_city
@@ -127,6 +128,9 @@ def run_demo(config_dir: Path, out_dir: Path) -> Path:
             DEMO_GENERATED_AT,
         ),
     }
+    stations = load_stations(config_dir / "demo_bike_stations.json")
+    history = make_demo_history(stations, DEMO_TODAY)
+    sections["bikes_history"] = build_bikes_history_section(history, True)
     data = build_dashboard(sections, DEMO_GENERATED_AT, WINDOW_DAYS)
     path = Path(out_dir) / "data" / "demo" / "dashboard.json"
     write_json(path, data)
