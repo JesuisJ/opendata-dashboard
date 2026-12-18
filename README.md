@@ -1,8 +1,8 @@
 # Open Data Dashboard (가칭)
 
-> 🚧 **기획 단계입니다.** 아직 구현된 기능이 없습니다.
+> 현재는 DEMO(샘플) 데이터로 웹페이지(EN/FR/KO)가 로컬에서 동작합니다. 실데이터 수집, 매일 예약 실행, GitHub Pages 배포는 개발 예정입니다.
 
-매일 예약 실행(GitHub Actions)으로 공공 데이터를 모아, 그래프가 있는 정적 웹사이트(GitHub Pages)로 자동 게시하는 프로젝트입니다. 웹사이트 UI는 영어, 프랑스어, 한국어로 제공할 예정입니다.
+매일 예약 실행(GitHub Actions)으로 공공 데이터를 모아, 그래프가 있는 정적 웹사이트(GitHub Pages)로 자동 게시하는 프로젝트입니다. 웹사이트 UI는 영어, 프랑스어, 한국어를 지원합니다.
 
 이 프로젝트는 Claude 모델별 역할 분담(`architect` / `builder` / `clerk`)과 토큰 절약 방법을 공부하는 것도 목표로 합니다.
 
@@ -10,14 +10,40 @@
 
 | 기능 | 상태 |
 |---|---|
-| 데이터 수집 | 개발 예정 |
-| 데이터 계산, 요약 | 개발 예정 |
-| 그래프 웹사이트 (EN/FR/KO) | 개발 예정 |
+| 날씨·대기질 실데이터 수집 (Open-Meteo) | 개발 예정 |
+| 데이터 계산, 요약 (DEMO 데이터 기준) | 구현됨 (DEMO) |
+| 교통 장애 (파리, IDFM) | 구현됨 (DEMO), 실데이터는 개발 예정 |
+| 공유 자전거 (파리, Vélib') | 구현됨 (DEMO), 실데이터는 개발 예정 |
+| 그래프 웹사이트 (EN/FR/KO) | 구현됨 (DEMO, 로컬에서 확인) |
+| 테스트·린트 (PR마다 CI 실행) | 구현됨 (`.github/workflows/ci.yml`) |
 | 매일 예약 실행 | 개발 예정 |
 | GitHub Pages 배포 | 개발 예정 (저장소 공개 전환 후) |
 
+## 로컬에서 보기
+
+Python 3로 실행합니다. 실행하면 `site/data/demo/dashboard.json`이 다시 만들어집니다.
+
+```
+PYTHONPATH=src python -m dashboard.pipeline --demo --out site
+cd site && python -m http.server 8000
+```
+
+브라우저에서 `http://localhost:8000`을 엽니다.
+
+테스트와 린트:
+
+```
+pip install pytest ruff
+ruff check .
+ruff format --check .
+pytest
+```
+
 ## 문서
 
+- [구현 설계](docs/design/implementation-design.md)
+- [UI 설계](docs/design/ui-design.md)
+- [결정 기록](docs/decisions/)
 - [프로젝트 개요](context/project-overview.md)
 - [로드맵](context/roadmap.md)
 - [초기 기획서 (보관)](docs/archive/INITIAL_PLAN.md)
@@ -27,5 +53,10 @@
 
 ## 데이터 출처와 라이선스
 
-- 데이터 출처: **미정.** 데이터 주제를 고른 뒤 출처, 라이선스, 출처 표기 문구를 여기에 적습니다.
+- **날씨·대기질 (실데이터, 수집은 개발 예정):** Open-Meteo, [CC BY 4.0](https://open-meteo.com/en/licence). 무료 API 약관 (비상업 용도, 무료 티어): [이용 약관](https://open-meteo.com/en/terms). 대기질은 Copernicus CAMS (ENSEMBLE) 데이터를 포함합니다. 원본 값을 일별 값으로 가공함.
+- **현재 DEMO 빌드:** 날씨·대기질 값도 샘플(DEMO)입니다. 실제 측정값이 아닙니다.
+- **교통 장애 (DEMO):** 이 사이트가 만든 샘플이며 IDFM 데이터가 아닙니다. 실데이터 연동은 개발 예정입니다.
+- **공유 자전거 (DEMO):** 이 사이트가 만든 샘플이며 Vélib' 데이터가 아닙니다. 실데이터 연동은 개발 예정입니다.
+- **차트 라이브러리:** Chart.js 4.6.3, MIT License (`site/vendor/`에 사본과 `LICENSE` 포함).
+- 데이터 출처 결정: [001 결정 기록](docs/decisions/001-data-source.md), DEMO 표시: [004](docs/decisions/004-demo-sources.md), [005](docs/decisions/005-demo-display.md).
 - 코드 라이선스: 미정.
