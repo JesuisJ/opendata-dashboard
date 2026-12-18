@@ -106,5 +106,5 @@
   "history.bikes.unit": "Vélos, une valeur par jour",
   "history.bikes_total": "Vélos disponibles",
   "history.as_of": "Heure du flux : {datetime} UTC",
-  "history.building": "L'historique se constitue ({days} jours). Un point s'ajoute chaque jour."
+  "history.building": "L'historique se constitue : {days} sur 30 jours pour l'instant. Un point s'ajoute chaque jour."
 }

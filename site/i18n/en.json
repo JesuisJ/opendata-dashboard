@@ -106,5 +106,5 @@
   "history.bikes.unit": "Bikes, one value per day",
   "history.bikes_total": "Bikes available",
   "history.as_of": "Feed time: {datetime} UTC",
-  "history.building": "History is building up ({days} days). One point is added every day."
+  "history.building": "History is building up: {days} of 30 days so far. One point is added every day."
 }
