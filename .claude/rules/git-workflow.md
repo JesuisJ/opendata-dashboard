@@ -22,7 +22,7 @@ IMPORTANT: push 전에 `sh scripts/secret-scan.sh`를 따로 실행하고 `SECRE
 ## PR
 
 - 설명은 한국어: 변경 요약, 테스트 결과, 확인 방법.
-- PO가 검토하고 직접 병합한다.
+- PO가 검토하고 직접 병합한다. 예외: 문서만 바꾸는 PR은 `.claude/rules/approval.md`의 조건으로 Claude가 병합한다.
 
 ## 집 ↔ 외출 이어받기
 
