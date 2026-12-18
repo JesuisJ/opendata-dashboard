@@ -55,8 +55,8 @@ pytest
 
 ## 데이터 출처와 라이선스
 
-- **날씨·대기질 (실데이터, `scripts/build_site.sh` 빌드):** Open-Meteo, [CC BY 4.0](https://open-meteo.com/en/licence). 무료 API 약관 (비상업 용도, 무료 티어): [이용 약관](https://open-meteo.com/en/terms). 대기질은 Copernicus CAMS (ENSEMBLE) 데이터를 포함합니다. 원본 값을 일별 값으로 가공함.
-- **`--demo` 로컬 빌드:** 날씨·대기질 값도 샘플(DEMO)입니다. 실제 측정값이 아닙니다.
+- **날씨·대기질 (실데이터, `scripts/build_site.sh` 빌드):** Open-Meteo, [CC BY 4.0](https://open-meteo.com/en/licence). 무료 API 약관 (비상업 용도, 무료 티어): [이용 약관](https://open-meteo.com/en/terms). 대기질은 Copernicus CAMS (ENSEMBLE) 데이터를 포함합니다. 원본 값을 일별 값으로 가공함. 값은 관측소 측정값이 아니라 모델 값입니다: 날씨는 Open-Meteo의 과거 예보 보관값(`past_days`), 대기질은 CAMS 예보 자료입니다 ([조사 기록](docs/research/2026-12-18-open-meteo-model-data.md)).
+- **`--demo` 로컬 빌드:** 날씨·대기질 값도 이 사이트가 만든 샘플(DEMO)입니다. Open-Meteo 데이터가 아닙니다.
 - **교통 장애 (DEMO):** 이 사이트가 만든 샘플이며 IDFM 데이터가 아닙니다. 실데이터 연동은 개발 예정입니다.
 - **공유 자전거 (실데이터 스냅샷):** Vélib' Métropole 공개 GBFS 피드(`velib-metropole-opendata.smovengo.cloud`, station_information + station_status). 데이터 출처 표기: "Données Vélib' Métropole / Ville de Paris, ODbL". 라이선스: [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/) (데이터셋 "Vélib' - Vélos et bornes - Disponibilité temps réel", data.gouv.fr 확인, 2026-12-18). ODbL은 출처 표기를 요구합니다. 사이트는 집계값(합계·비율·상위 10개 대여소 수)만 게시하며 정류소 데이터베이스 전체는 게시하지 않습니다. 빌드 시점의 현재 값 1회만 보여주고 이력은 저장하지 않습니다. 사용 중단·오래된 정류소는 제외합니다 ([010 결정 기록](docs/decisions/010-bikes-snapshot.md)).
 - **공유 자전거 수치의 라이선스:** 사이트가 게시하는 자전거 수치(`data/dashboard.json`의 `bikes` 부분과 화면의 자전거 값)는 원본과 같은 [ODbL](https://opendatacommons.org/licenses/odbl/)로 제공합니다. 출처: "Données Vélib' Métropole / Ville de Paris, ODbL".
