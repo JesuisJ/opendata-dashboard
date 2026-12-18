@@ -54,6 +54,8 @@ header { background: var(--page); border-bottom: 1px solid var(--border); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
 .brand h1 { margin: 0; font-size: 20px; font-weight: 650; }
 .brand .updated { color: var(--ink-2); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.brand .stale { color: var(--demo); font-size: 13px; display: flex; gap: 6px; align-items: flex-start; margin-top: 4px; }
+.brand .stale[hidden] { display: none; }
 .lang-wrap { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
 .lang { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
 .lang button { border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; padding: 6px 12px; min-width: 44px; min-height: 36px; cursor: pointer; }
