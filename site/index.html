@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="app.title">Open Data Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-weather" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M8 2v1.2M2 8h1.2M3.8 3.8l.9.9M12.2 3.8l-.9.9"/><path d="M9 20h8a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.2 1.6A2.8 2.8 0 0 0 9 20Z"/></symbol>
+    <symbol id="i-train" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10.5h12M9 17l-2 4M15 17l2 4M9.5 13.8h.01M14.5 13.8h.01"/></symbol>
+    <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9.5 9h6l3 7.5M9.5 9l3 7.5h-7M8 6h3M15.5 9l-1-3h2.5"/></symbol>
+    <symbol id="i-temp-up" viewBox="0 0 24 24"><path d="M11 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M18 14V4M15 7l3-3 3 3"/></symbol>
+    <symbol id="i-temp-down" viewBox="0 0 24 24"><path d="M11 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M18 4v10M15 11l3 3 3-3"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11Z"/></symbol>
+    <symbol id="i-particles" viewBox="0 0 24 24"><circle cx="7" cy="7" r="2"/><circle cx="16.5" cy="5.5" r="1.5"/><circle cx="12" cy="12.5" r="2.5"/><circle cx="6" cy="17.5" r="1.5"/><circle cx="17.5" cy="17" r="2"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="M12 18l4-5"/><path d="M6.5 13.5l1 .6M12 8.5v1.2M17.5 13.5l-1 .6"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5M12 17.4v.1"/></symbol>
+    <symbol id="i-source" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+    <symbol id="i-empty" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6l2.5 2.5"/><path d="M20.5 3.5v5h-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="wrap head">
+    <div class="brand">
+      <h1 data-i18n="app.title"></h1>
+      <div class="updated"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span id="updated"></span></div>
+    </div>
+    <div class="lang-wrap"><svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>
+      <div class="lang" id="lang" role="group" data-i18n-aria-label="nav.language"></div>
+    </div>
+  </div>
+</header>
+
+<div class="demo-banner" id="demo-banner" role="status" hidden>
+  <div class="wrap">
+    <svg class="ico md" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg>
+    <span class="badge" data-i18n="demo.badge"></span>
+    <span class="banner-text" id="demo-banner-text"></span>
+    <button class="banner-close" id="demo-banner-close" type="button" data-i18n-aria-label="demo.banner.close"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-close"/></svg><span data-i18n="demo.banner.close"></span></button>
+  </div>
+</div>
+
+<nav class="tabs">
+  <div class="wrap tablist" id="tablist" role="tablist" data-i18n-aria-label="nav.sections"></div>
+</nav>
+
+<main class="wrap" id="content">
+  <div class="state"><div data-i18n="status.loading"></div></div>
+</main>
+
+<footer>
+  <div class="wrap" id="attribution"></div>
+</footer>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
