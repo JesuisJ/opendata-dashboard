@@ -2,7 +2,7 @@
 
 > 출처: docs/archive/INITIAL_PLAN.md 5절
 
-상태: 1차 소스 결정 (날씨·대기질: Open-Meteo, 2026-12-17). 결정 기록은 `docs/decisions/001-data-source.md`.
+상태: 1차 소스 결정 (날씨·대기질: Open-Meteo, 2026-12-17). Vélib' 채택 (현재 스냅샷, 010 결정). 결정 기록은 `docs/decisions/001-data-source.md`, `docs/decisions/010-bikes-snapshot.md`.
 
 ## 조사 결과 (2026-12-17)
 
@@ -11,7 +11,7 @@
 | Open-Meteo 날씨 | 불필요 (실제 호출 확인) | CC BY 4.0. 무료는 비상업만, 일 10,000회 | **1차 채택** |
 | Open-Meteo 대기질 (EAQI, PM2.5) | 불필요 (실제 호출 확인) | CC BY 4.0 + CAMS 출처 표기 | **1차 채택** |
 | IDFM 교통 장애 (PRIM) | 필요 (계정 + API 키) | Mobility License (API), Open License (정적 데이터) | 보류. 키 필요 |
-| Vélib' (GBFS) | PRIM 경유 시 계정 필요. data.gouv의 GBFS 파일은 키 없이 열리는지 미확인 | Licence Ouverte (PRIM 페이지 기준) | 보류. 직접 확인 필요 |
+| Vélib' (GBFS) | 불필요 (공개 GBFS 피드, 실제 호출 확인) | ODbL (data.gouv.fr·opendata.paris.fr 확인, 2026-12-18) | **채택** (현재 스냅샷, 010 결정) |
 
 상세: `docs/decisions/001-data-source.md`
 
@@ -22,7 +22,7 @@
 | 후보 | 예시 | 메모 |
 |---|---|---|
 | 파리 교통 운행 장애 통계 | 노선별 장애 횟수, 요일별 추이 | Métro Pocket과 이어짐. 단, Métro Pocket에서 쓰려던 IDFM PRIM은 **API 키 발급이 보류되어 실제 요청을 한 번도 못 했다.** 같은 문제가 생길 수 있다 |
-| 공유 자전거 현황 | Vélib 대여소별 자전거 수 추이 | GBFS 공개 표준. 키 없이 열리는지 확인 필요 |
+| 공유 자전거 현황 | Vélib 대여소별 자전거 수 추이 | GBFS 공개 표준. 키 없이 열리는지 확인 필요 → 키 없이 열림 확인, 010 결정으로 현재 스냅샷만 채택 (추이 없음) |
 | 날씨, 대기질 | 도시별 기온, 미세먼지 추이 | 키 없는 공개 API가 있는지 확인 필요 |
 | 기타 정부 오픈데이터 | data.gouv.fr 등 | 데이터셋별 라이선스 확인 필요 |
 

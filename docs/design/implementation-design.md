@@ -7,6 +7,7 @@
 - v2 변경: PO 결정으로 교통 장애(IDFM PRIM)와 공유 자전거(Vélib' GBFS)를 **DEMO 전용**으로 추가. 실제 수집 코드는 범위 밖 ("개발 예정"). 나중에 실데이터로 바꿀 수 있는 구조로 설계한다.
 - **비용 제약 (PO 결정, `docs/decisions/008-free-only.md`):** 이 설계의 모든 구성요소는 무료 한도 안에서만 쓴다. Open-Meteo는 무료 티어(비상업), GitHub Actions와 Pages는 공개 저장소의 무료 사용량, Chart.js는 MIT 로컬 사본이다. 유료 플랜·유료 API·결제가 필요한 기능은 설계에 넣지 않는다. 한도(예: Open-Meteo 일 10,000회, Actions 사용량)에 막히면 우회하지 않고 멈춰서 PO에게 보고한다.
 - 표기: **[미확인]** = 공식 자료나 실제 호출로 아직 확인하지 않은 것. 구현 작업에서 확인하고 이 문서를 고친다.
+- **현재 상태 (2026-12-18):** 구현 완료. 공유 자전거는 010 결정으로 Vélib' GBFS 실데이터 현재 스냅샷으로 바뀌었다 (`fetch/velib.py`, `transform/velib.py`, `bikes_flow.py`, 3-5절). 교통 장애는 011 결정으로 DEMO 유지. 아래 v2 본문 중 자전거를 DEMO 전용으로 적은 부분은 3-5절과 010 결정이 대체한다.
 
 ## 1. 디렉터리/파일 구조
 
@@ -22,7 +23,7 @@ src/dashboard/
   fetch/open_meteo.py          # Open-Meteo 요청 파라미터와 호출
   fetch/raw_store.py           # 원본 응답 저장/읽기
   fetch/idfm.py                # 개발 예정 (이번 범위에서 만들지 않음)
-  fetch/gbfs.py                # 개발 예정 (이번 범위에서 만들지 않음)
+  fetch/velib.py               # Vélib' GBFS 요청 2회 (010 결정으로 구현)
   transform/validate.py        # Open-Meteo 원본 구조 검사
   transform/daily.py           # 날씨 원본 → 일별 행
   transform/window.py          # 완료된 날짜만 남기기, 날짜 목록 만들기
@@ -265,12 +266,12 @@ v1과 같음. 요약:
 - 결과 모양: 평일이 주말보다 많고, 노선별 차이가 보인다. 실제 장애 경향을 흉내 낸 것이 아니라 차트 모양 확인용이다.
 - 네트워크 호출 0회. `fetch/idfm.py`는 **개발 예정**.
 
-### 4-3. 공유 자전거 (DEMO 전용)
+### 4-3. 공유 자전거 DEMO (`--demo` 빌드 전용)
 
 - 범위: 가상 대여소 5곳 `demo-a` ~ `demo-e`. 실제 대여소 이름·ID·용량은 쓰지 않는다 ([미확인], 그리고 실제 장소에 가짜 수치를 붙이지 않기 위해). `config/demo_bike_stations.json`에 `id`, `capacity`(20~60)를 둔다.
 - 값: 하루 1회 스냅샷(현지 오전 6시 가정)을 흉내 낸다. 이용 가능률 = `rng.uniform(0.1, 0.9)`, 주말은 +0.1 (상한 1.0). 총 대수 = `floor(capacity × 비율)`, 그중 전기 = `floor(총 × rng.uniform(0.2, 0.4))`, 나머지 일반.
 - 하루 1회 스냅샷인 이유: 예약 실행이 하루 1회라 실데이터도 하루 1점만 얻는다. DEMO가 실데이터로 불가능한 시간대별 추이를 보여주지 않게 맞춘다.
-- 네트워크 호출 0회. `fetch/gbfs.py`는 **개발 예정**.
+- 네트워크 호출 0회. 실데이터 빌드는 Vélib' GBFS를 쓴다 (3-5절, 010 결정).
 
 ### 4-4. 결정성 (고정 시드)
 
@@ -345,7 +346,7 @@ v1과 같음. 요약:
 | test_sources.py | `demo` 모드 → 플래그 `True`, `live` 모드 → `NotImplementedError` |
 | test_view.py | 섹션별 필수 키, 배열 길이 = `dates` 길이, `demo` boolean, `source`가 `demo-*`면 `demo: true` |
 | test_write_json.py | 쓰기 후 다시 읽어 같음, 임시 파일 남지 않음 |
-| test_pipeline.py | ① 녹화 fixture 실행 → weather `false`, transport·bikes `true` ② `--demo` → 모든 섹션 `true`, 고정 날짜로 2번 실행해 파일 내용 같음 ③ 날씨 요청 1개 실패 → 종료 코드 1, 출력 파일 없음 (DEMO 대체 안 함) ④ transport를 `live`로 설정 → 종료 코드 1, "개발 예정" 메시지 |
+| test_pipeline.py | ① 녹화 fixture 실행 → weather·bikes `false`, transport `true` ② `--demo` → 모든 섹션 `true`, 고정 날짜로 2번 실행해 파일 내용 같음 ③ 날씨 요청 1개 실패 → 종료 코드 1, 출력 파일 없음 (DEMO 대체 안 함) ④ transport를 `live`로 설정 → 종료 코드 1, "개발 예정" 메시지 |
 | test_i18n.py | en/fr/ko 키 집합 같음, 빈 값 없음, `index.html`의 `data-i18n` 키가 en.json에 있음, `demo.badge`가 3개 언어 모두 `DEMO`, `{sources}` 자리표시자가 3개 언어 모두 있음 |
 | test_demo_file.py | 커밋된 `site/data/demo/dashboard.json`이 `--demo` 출력과 같고 모든 섹션 `demo: true` |
 
@@ -405,7 +406,7 @@ pages.yml (schedule + 수동 실행) : ruff → pytest → 수집·빌드(_site/
 
 1. PO 승인: 계정·키 (아래 10-3).
 2. 이력 저장 방식 결정 (아래 위험 1). 결정 기록 `docs/decisions/` 새 파일.
-3. 원본 녹화 fixture + `fetch/idfm.py` 또는 `fetch/gbfs.py` 작성 (`fetch/http.py` 재사용).
+3. 원본 녹화 fixture + `fetch/<소스>.py` 작성 (자전거는 `fetch/velib.py`로 완료) (`fetch/http.py` 재사용).
 4. 원본 → §3-2 행 변환 함수 추가. `validate_*_rows`를 통과해야 한다.
 5. `sources.py`의 `live` 분기 구현, `config/sources.json`을 `live`로. `demo` 플래그는 공급 함수가 `False`를 돌려줘서 자동으로 바뀐다.
 6. 자전거는 `config/demo_bike_stations.json` 대신 실제 대여소 목록 설정으로 교체, 번역 키 갱신.
@@ -424,8 +425,8 @@ pages.yml (schedule + 수동 실행) : ruff → pytest → 수집·빌드(_site/
 |---|---|---|
 | PRIM 계정 생성·API 키 발급 | 외부 계정, 키 발급 (approval.md) | 미승인 |
 | GitHub Actions secret 등록 | 키 저장, workflow 권한 변경. 값은 PO가 직접 입력, 커밋 금지 | 미승인 |
-| Vélib' GBFS 접근 방식 | data.gouv 공개 파일이 키 없이 열리는지 [미확인]. PRIM 경유면 위 키 필요 | 미확인 |
-| 라이선스·출처 문구 | PRIM API는 Mobility License, 정적 데이터는 Open License, Vélib'는 Licence Ouverte로 조사됨 (data-sources.md). 가공 통계 재게시 허용 범위와 정확한 표기 문구는 [미확인]. 전환 전 PO 확인 | 미확인 |
+| Vélib' GBFS 접근 방식 | 키 없는 공개 GBFS 피드 확인 (010 결정) | 완료 |
+| 라이선스·출처 문구 | PRIM API는 Mobility License, 정적 데이터는 Open License, Vélib'는 ODbL로 확인 (010 결정, 표기 문구 README·화면 반영). 가공 통계 재게시 허용 범위와 정확한 표기 문구는 [미확인]. 전환 전 PO 확인 | 미확인 |
 | 이력 저장 방식 | 위험 1. 봇 커밋이 필요하면 main 규칙·권한과 연결되는 방향 결정 | 미결정 |
 
 ## 11. 구현 작업 목록
