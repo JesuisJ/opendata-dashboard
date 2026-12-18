@@ -116,8 +116,9 @@ site/
 | | `summarize_transport(series, dates) -> dict` | 위 함수 묶어 요약 |
 | transform/bikes.py | `pivot_by_station(rows, station_ids, dates) -> dict[str, dict]` | 대여소별 `mechanical`, `ebike` 날짜순 배열 |
 | | `fill_rate(bikes: int \| None, capacity: int) -> float \| None` | 이용 가능률 0~1 |
+| | `fill_rate_daily(entry: dict, capacity: int) -> list[float \| None]` | 대여소 1곳의 날짜별 이용 가능률 0~1 (일반·전기 중 하나라도 None이면 None) |
 | | `latest_snapshot(series: dict, dates: list[str]) -> dict` | 마지막 날짜 대여소별 값 |
-| | `summarize_bikes(series, stations, dates) -> dict` | 평균 이용 가능률, 최신 스냅샷 |
+| | `summarize_bikes(series, stations, dates) -> dict` | 평균 이용 가능률, 날짜별 이용 가능률(`fill_rate_daily`), 최신 스냅샷 |
 | sources.py | `supply_transport_rows(mode: str, lines, dates) -> tuple[list[dict], bool]` | `demo`면 DEMO 행과 `True`. `live`면 `NotImplementedError` ("개발 예정") |
 | | `supply_bike_rows(mode: str, stations, dates) -> tuple[list[dict], bool]` | 같은 방식 |
 | render/view.py | `build_city_view(city, rows, summary) -> dict` | 날씨 도시 1곳 (v1과 같음) |
@@ -212,6 +213,7 @@ v1과 같음. 날씨·대기질만 있다. 교통·자전거는 DEMO라 원본�
       "stations": [ { "id": "demo-a", "capacity": 35 } ],
       "series": { "demo-a": { "mechanical": [12], "ebike": [5] } },
       "summary": { "fill_rate_mean": { "demo-a": 0.46 },
+                   "fill_rate_daily": { "demo-a": [0.49, 0.31] },
                    "latest": { "demo-a": { "mechanical": 12, "ebike": 5 } } }
     }
   }
@@ -219,6 +221,7 @@ v1과 같음. 날씨·대기질만 있다. 교통·자전거는 DEMO라 원본�
 ```
 
 - weather 섹션의 도시 구조는 v1 `cities[]`와 같다. 최상위 `demo`와 `sources`는 v1에서 섹션 안으로 옮겼다 (schema_version 1 → 2).
+- `bikes.summary.fill_rate_daily`는 대여소 id별 배열(길이 = `dates`, 값 0~1 또는 None). 필드 추가만이라 schema_version은 그대로 2.
 - 모든 배열 길이 = 해당 섹션 `dates` 길이 (테스트로 보장). `weekday_mean`은 항상 7칸 (월요일 시작, None 허용).
 - `source` 값이 `demo-*`이면 반드시 `demo: true` (테스트로 보장). 실데이터 전환 후 `idfm-prim`, `gbfs-velib` 같은 값을 쓴다 (이름은 전환 시 결정).
 - 노선 `code`("1", "A")는 번역하지 않는 식별 표기로 그대로 보여준다. 모드 이름(Metro/RER)과 대여소 이름은 번역 키(`transport.mode.<mode>`, `bikes.station.<id>`)로 표시한다.
