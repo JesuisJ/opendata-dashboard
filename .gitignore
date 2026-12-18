@@ -32,3 +32,6 @@ build/
 _site/
 .pytest_cache/
 .ruff_cache/
+
+# Local wheel downloads
+*.whl
