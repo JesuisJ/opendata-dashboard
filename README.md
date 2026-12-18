@@ -1,6 +1,6 @@
 # Open Data Dashboard (가칭)
 
-> 현재는 DEMO(샘플) 데이터로 웹페이지(EN/FR/KO)가 로컬에서 동작합니다. 실데이터 수집, 매일 예약 실행, GitHub Pages 배포는 개발 예정입니다.
+> 웹페이지(EN/FR/KO)가 로컬에서 동작합니다. `--demo` 빌드는 모든 데이터가 DEMO(샘플)이고, `scripts/build_site.sh` 빌드는 날씨·대기질만 Open-Meteo 실데이터이며 교통·자전거는 DEMO입니다. 매일 예약 실행과 GitHub Pages 배포는 개발 예정입니다.
 
 매일 예약 실행(GitHub Actions)으로 공공 데이터를 모아, 그래프가 있는 정적 웹사이트(GitHub Pages)로 자동 게시하는 프로젝트입니다. 웹사이트 UI는 영어, 프랑스어, 한국어를 지원합니다.
 
@@ -18,7 +18,7 @@
 | 테스트·린트 (PR마다 CI 실행) | 구현됨 (`.github/workflows/ci.yml`) |
 | 사이트 빌드 수동 실행 (아티팩트만, 배포 없음) | 구현됨 (`.github/workflows/pages.yml`, 병합 후 실행 확인 예정) |
 | 매일 예약 실행 | 개발 예정 |
-| GitHub Pages 배포 | 개발 예정 (저장소 공개 전환 후) |
+| GitHub Pages 배포 | 개발 예정 (저장소는 공개 전환됨, 배포 권한은 PO 승인 후) |
 
 ## 로컬에서 보기
 
@@ -56,8 +56,8 @@ pytest
 
 ## 데이터 출처와 라이선스
 
-- **날씨·대기질 (실데이터, 수집은 개발 예정):** Open-Meteo, [CC BY 4.0](https://open-meteo.com/en/licence). 무료 API 약관 (비상업 용도, 무료 티어): [이용 약관](https://open-meteo.com/en/terms). 대기질은 Copernicus CAMS (ENSEMBLE) 데이터를 포함합니다. 원본 값을 일별 값으로 가공함.
-- **현재 DEMO 빌드:** 날씨·대기질 값도 샘플(DEMO)입니다. 실제 측정값이 아닙니다.
+- **날씨·대기질 (실데이터, `scripts/build_site.sh` 빌드):** Open-Meteo, [CC BY 4.0](https://open-meteo.com/en/licence). 무료 API 약관 (비상업 용도, 무료 티어): [이용 약관](https://open-meteo.com/en/terms). 대기질은 Copernicus CAMS (ENSEMBLE) 데이터를 포함합니다. 원본 값을 일별 값으로 가공함.
+- **`--demo` 로컬 빌드:** 날씨·대기질 값도 샘플(DEMO)입니다. 실제 측정값이 아닙니다.
 - **교통 장애 (DEMO):** 이 사이트가 만든 샘플이며 IDFM 데이터가 아닙니다. 실데이터 연동은 개발 예정입니다.
 - **공유 자전거 (DEMO):** 이 사이트가 만든 샘플이며 Vélib' 데이터가 아닙니다. 실데이터 연동은 개발 예정입니다.
 - **차트 라이브러리:** Chart.js 4.6.3, MIT License (`site/vendor/`에 사본과 `LICENSE` 포함).
