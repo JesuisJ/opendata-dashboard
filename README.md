@@ -10,18 +10,19 @@
 
 | 기능 | 상태 |
 |---|---|
-| 날씨·대기질 실데이터 수집 (Open-Meteo) | 개발 예정 |
+| 날씨·대기질 실데이터 수집 (Open-Meteo) | 구현됨 (`scripts/build_site.sh`로 `_site/` 빌드, Actions 수동 실행은 `pages.yml`) |
 | 데이터 계산, 요약 (DEMO 데이터 기준) | 구현됨 (DEMO) |
 | 교통 장애 (파리, IDFM) | 구현됨 (DEMO), 실데이터는 개발 예정 |
 | 공유 자전거 (파리, Vélib') | 구현됨 (DEMO), 실데이터는 개발 예정 |
 | 그래프 웹사이트 (EN/FR/KO) | 구현됨 (DEMO, 로컬에서 확인) |
 | 테스트·린트 (PR마다 CI 실행) | 구현됨 (`.github/workflows/ci.yml`) |
+| 사이트 빌드 수동 실행 (아티팩트만, 배포 없음) | 구현됨 (`.github/workflows/pages.yml`, 병합 후 실행 확인 예정) |
 | 매일 예약 실행 | 개발 예정 |
 | GitHub Pages 배포 | 개발 예정 (저장소 공개 전환 후) |
 
 ## 로컬에서 보기
 
-Python 3로 실행합니다. 실행하면 `site/data/demo/dashboard.json`이 다시 만들어집니다.
+Python 3로 실행합니다. 실행하면 `site/data/demo/dashboard.json`이 다시 만들어집니다. `site/data/dashboard.json`이 없으면 화면은 이 DEMO 파일을 읽고 DEMO로 표시합니다.
 
 ```
 PYTHONPATH=src python -m dashboard.pipeline --demo --out site
@@ -29,6 +30,8 @@ cd site && python -m http.server 8000
 ```
 
 브라우저에서 `http://localhost:8000`을 엽니다.
+
+실데이터 빌드(인터넷 필요, Open-Meteo 10회 호출): `sh scripts/build_site.sh` 후 `cd _site && python -m http.server 8000`. 교통·자전거는 여전히 DEMO입니다.
 
 테스트와 린트:
 
