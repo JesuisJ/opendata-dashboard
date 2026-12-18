@@ -24,3 +24,10 @@ def test_summarize():
     out = summarize_bikes(s, [{"id": "a", "capacity": 20}, {"id": "b", "capacity": 20}], DATES)
     assert out["fill_rate_mean"]["a"] == 0.5
     assert out["fill_rate_mean"]["b"] is None
+
+
+def test_fill_rate_daily_values_and_none():
+    from dashboard.transform.bikes import fill_rate_daily
+
+    entry = {"mechanical": [5, None, 0], "ebike": [5, 3, 0]}
+    assert fill_rate_daily(entry, 20) == [0.5, None, 0.0]

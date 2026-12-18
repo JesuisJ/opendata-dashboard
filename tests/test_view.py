@@ -34,6 +34,9 @@ def test_array_lengths_match_dates():
     assert len(s["transport"]["summary"]["weekday_mean"]) == 7
     for entry in s["bikes"]["series"].values():
         assert len(entry["mechanical"]) == n and len(entry["ebike"]) == n
+    daily = s["bikes"]["summary"]["fill_rate_daily"]
+    assert len(daily) == len(s["bikes"]["stations"])
+    assert all(len(v) == n for v in daily.values())
 
 
 def test_demo_is_boolean_and_demo_source_implies_true():
