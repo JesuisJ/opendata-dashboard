@@ -2,7 +2,7 @@
 
 > 한 줄 요약: Open-Meteo 날씨·대기질(실데이터)을 도시별로 하루 1회 받아 계산하고, 파리 교통 장애·공유 자전거는 고정 시드 DEMO 데이터로 만들어, 소스별 `demo` 플래그가 붙은 화면용 JSON 1개를 빌드 없는 정적 페이지가 Chart.js로 그린다.
 
-- 상태: 초안 v2 (architect, 2026-12-17). 구현 전 설계. 코드는 아직 없다.
+- 상태: 초안 v2 (architect, 2026-12-17). 작성 당시에는 구현 전 설계였다. 지금 상태는 아래 "현재 상태 (2026-12-18)" 줄을 따른다.
 - 전제: `docs/decisions/001-data-source.md`, `docs/decisions/002-stack.md`, `docs/decisions/003-cities.md`
 - v2 변경: PO 결정으로 교통 장애(IDFM PRIM)와 공유 자전거(Vélib' GBFS)를 **DEMO 전용**으로 추가. 실제 수집 코드는 범위 밖 ("개발 예정"). 나중에 실데이터로 바꿀 수 있는 구조로 설계한다.
 - **비용 제약 (PO 결정, `docs/decisions/008-free-only.md`):** 이 설계의 모든 구성요소는 무료 한도 안에서만 쓴다. Open-Meteo는 무료 티어(비상업), GitHub Actions와 Pages는 공개 저장소의 무료 사용량, Chart.js는 MIT 로컬 사본이다. 유료 플랜·유료 API·결제가 필요한 기능은 설계에 넣지 않는다. 한도(예: Open-Meteo 일 10,000회, Actions 사용량)에 막히면 우회하지 않고 멈춰서 PO에게 보고한다.
@@ -239,7 +239,7 @@ v1과 같음. 날씨·대기질만 있다. 교통·자전거는 DEMO라 원본�
 ### 3-4. DEMO 규칙 (v1 규칙 교체)
 
 - IMPORTANT: 섹션마다 `demo`는 필수 boolean. 화면은 `demo`가 정확히 `false`일 때만 실데이터로 본다. 없거나 다른 값이면 DEMO로 취급한다.
-- 실제 경로(`data/dashboard.json`)에도 이제 DEMO 섹션(transport, bikes)이 들어간다. 대신 섹션 단위로 `demo: true`가 반드시 붙는다.
+- 실제 경로(`data/dashboard.json`)에도 이제 DEMO 섹션(transport, bikes)이 들어간다 (→ 010 결정 이후 bikes는 실데이터, DEMO는 transport만). 대신 섹션 단위로 `demo: true`가 반드시 붙는다.
 - 날씨 수집이 실패하면 **날씨를 DEMO로 대체하지 않는다.** 실행 전체 실패(종료 코드 1), 배포 안 함, 이전 사이트 유지 (v1 정책 유지). DEMO 날씨는 `--demo` 빌드에서만 쓴다.
 - 커밋되는 `site/data/demo/dashboard.json`은 모든 섹션 `demo: true`.
 
@@ -324,6 +324,7 @@ v1과 같음. 요약:
 
 - 실데이터 섹션: v1과 같음 (Open-Meteo, CC BY 4.0, Copernicus CAMS, "일별 값으로 가공함").
 - DEMO 섹션: "교통 장애·공유 자전거 값은 이 사이트가 만든 샘플이며 IDFM·Vélib' 데이터가 아닙니다." IDFM·Vélib' 로고나 출처 표기 문구는 쓰지 않는다 (받지 않은 데이터에 출처를 붙이지 않음).
+- 현재 구현 (2026-12-18): 소스별로 한 줄씩 나눈다. 날씨(`attribution.weather` / DEMO면 `attribution.demo_weather`), 교통 DEMO(`attribution.demo_mobility`), 자전거(실데이터 `attribution.bikes`, ODbL 출처 문구 / DEMO면 `attribution.demo_bikes`).
 
 ## 7. 테스트 계획
 
