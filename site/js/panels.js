@@ -1,0 +1,129 @@
+// Builds the content of one tab: panel head, cards, chart cards. Wires data to charts.
+import { buildLatestStackChart, buildStationTrendChart, stationName } from "./charts_bikes.js";
+import { buildDailyTotalChart, buildLineTotalsChart, buildWeekdayChart } from "./charts_transport.js";
+import { buildEaqiChart, buildPm25Chart, buildPrecipChart, buildTemperatureChart } from "./charts_weather.js";
+import { getSection, hasAirData, isSectionUsable, pickCity } from "./data.js";
+import { renderDemoBadge, isDemo } from "./demo.js";
+import { clear, h, icon } from "./dom.js";
+import { format, formatFullDay, t } from "./i18n.js";
+import { renderCitySelector, renderSummaryCards, stateBox } from "./ui.js";
+
+const SECTION_ICON = { weather: "weather", transport: "train", bikes: "bike" };
+
+function panelHead(name, section, scopeIcon, scopeText) {
+  const title = h("h2", {}, icon(SECTION_ICON[name], "md"), h("span", {}, t(`tab.${name}`)));
+  renderDemoBadge(title, section);
+  const scope = h("span", { class: "scope" }, icon(scopeIcon), h("span", {}, scopeText));
+  return h("div", { class: `panel-head sec-${name}` }, title, scope);
+}
+
+// Chart card with a canvas. Returns { figure, canvas }.
+function chartCard({ titleKey, unit, section, wide = false, size = "", legend = null }) {
+  const title = h("h3", {}, h("span", {}, t(titleKey)));
+  renderDemoBadge(title, section);
+  const canvas = h("canvas", { "aria-label": t(titleKey) });
+  const figure = h("figure", { class: `chart${wide ? " wide" : ""}` }, title, unit ? h("div", { class: "unit" }, unit) : null, legend, h("div", { class: `plot ${size}`.trim() }, canvas));
+  return { figure, canvas };
+}
+
+function emptyAirCard(titleKey, section, wide) {
+  const title = h("h3", {}, h("span", {}, t(titleKey)));
+  renderDemoBadge(title, section);
+  const box = stateBox({ iconId: "empty", titleKey: "status.no_air", hintKey: "status.no_air_hint" });
+  return h("figure", { class: `chart${wide ? " wide" : ""}` }, title, h("div", { class: "unit" }, "\u00a0"), box);
+}
+
+function weatherCharts(section, city, charts) {
+  const grid = h("div", { class: "grid" });
+  const add = (card, build) => { grid.append(card.figure); charts.push(build(card.canvas, section, city)); };
+  add(chartCard({ titleKey: "chart.temperature.title", unit: "°C", section, wide: true, size: "tall" }), buildTemperatureChart);
+  add(chartCard({ titleKey: "chart.precip.title", unit: "mm", section }), buildPrecipChart);
+  if (!hasAirData(city)) {
+    grid.append(emptyAirCard("chart.pm25.title", section, false), emptyAirCard("chart.eaqi.title", section, true));
+    return grid;
+  }
+  add(chartCard({ titleKey: "chart.pm25.title", unit: "µg/m³", section }), buildPm25Chart);
+  const eaqi = chartCard({ titleKey: "chart.eaqi.title", unit: t("chart.eaqi.axis"), section, wide: true });
+  eaqi.figure.append(h("figcaption", {}, t("chart.eaqi.note")));
+  add(eaqi, buildEaqiChart);
+  return grid;
+}
+
+function renderWeather(host, dashboard, ctx) {
+  const section = getSection(dashboard, "weather");
+  const city = pickCity(section, ctx.cityId);
+  ctx.cityId = city.id;
+  const demo = isDemo(section);
+  host.append(panelHead("weather", section, demo ? "info" : "source", t(demo ? "weather.scope_demo" : "weather.scope")));
+  const cities = h("div", { class: "cities", role: "group", "aria-label": t("nav.cities") });
+  renderCitySelector(cities, section.cities, city.id, ctx.onCity);
+  const cards = h("div", { class: "cards" });
+  renderSummaryCards(cards, "weather", section, city);
+  host.append(cities, cards, weatherCharts(section, city, ctx.charts));
+}
+
+function renderTransport(host, dashboard, ctx) {
+  const section = getSection(dashboard, "transport");
+  host.append(panelHead("transport", section, "info", t("transport.scope")));
+  const cards = h("div", { class: "cards" });
+  renderSummaryCards(cards, "transport", section);
+  const grid = h("div", { class: "grid" });
+  const parts = [
+    [{ titleKey: "chart.transport_by_line.title", unit: t("chart.transport_by_line.axis") }, buildLineTotalsChart],
+    [{ titleKey: "chart.transport_weekday.title", unit: t("chart.transport_weekday.axis") }, buildWeekdayChart],
+    [{ titleKey: "chart.transport_daily.title", unit: t("chart.transport_daily.axis"), wide: true }, buildDailyTotalChart],
+  ];
+  parts.forEach(([spec, build]) => {
+    const card = chartCard({ ...spec, section, size: spec.wide ? "" : "tall" });
+    grid.append(card.figure);
+    ctx.charts.push(build(card.canvas, section));
+  });
+  host.append(cards, grid);
+}
+
+function legendItem(colorVar, text) {
+  return h("span", {}, h("i", { style: `background:var(--${colorVar})` }), h("span", {}, text));
+}
+
+function trendMultiples(section, charts) {
+  const wrap = h("div", { class: "multiples" });
+  section.stations.forEach((station) => {
+    const canvas = h("canvas", { "aria-label": `${t("chart.bikes_trend.title")}: ${stationName(station)}` });
+    wrap.append(h("div", { class: "cell" }, h("h4", {}, stationName(station)), h("div", { class: "plot small" }, canvas)));
+    charts.push(buildStationTrendChart(canvas, section, station));
+  });
+  return wrap;
+}
+
+function renderBikes(host, dashboard, ctx) {
+  const section = getSection(dashboard, "bikes");
+  host.append(panelHead("bikes", section, "info", format("bikes.scope", { count: section.stations.length })));
+  const cards = h("div", { class: "cards" });
+  renderSummaryCards(cards, "bikes", section);
+  const trend = chartCard({ titleKey: "chart.bikes_trend.title", unit: t("chart.bikes_trend.axis"), section, wide: true });
+  trend.figure.querySelector(".plot").replaceWith(trendMultiples(section, ctx.charts));
+  const legend = h("div", { class: "legend" }, legendItem("bike-mech", t("bikes.type.mechanical")), legendItem("bike-ebike", t("bikes.type.ebike")), legendItem("track", t("bikes.empty_docks")));
+  const latestDate = formatFullDay(section.dates[section.dates.length - 1]);
+  const latest = chartCard({ titleKey: "chart.bikes_latest.title", unit: format("bikes.latest_unit", { date: latestDate }), section, wide: true, size: "tall" });
+  ctx.charts.push(buildLatestStackChart(latest.canvas, section));
+  host.append(cards, h("div", { class: "grid" }, trend.figure, latest.figure));
+}
+
+const RENDERERS = { weather: renderWeather, transport: renderTransport, bikes: renderBikes };
+
+// ctx: { cityId, onCity, charts }. A section that is missing or fails to draw becomes an "unavailable" box.
+export function renderPanel(host, name, dashboard, ctx) {
+  clear(host);
+  const section = getSection(dashboard, name);
+  if (isSectionUsable(name, section)) {
+    try {
+      RENDERERS[name](host, dashboard, ctx);
+      return;
+    } catch (error) {
+      ctx.charts.splice(0).forEach((chart) => chart.destroy());
+      clear(host);
+      console.error(`panel ${name} failed`, error);
+    }
+  }
+  host.append(stateBox({ iconId: "empty", titleKey: "status.section_unavailable" }));
+}
