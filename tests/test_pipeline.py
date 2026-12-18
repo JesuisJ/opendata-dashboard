@@ -30,6 +30,9 @@ def test_demo_run_twice_same_bytes(tmp_path):
     assert a == b
 
 
+VELIB = Path(__file__).resolve().parent / "fixtures" / "velib"
+
+
 def _fixture(kind, city):
     return json.loads((FIX / f"{kind}_{city}.json").read_text(encoding="utf-8"))
 
@@ -42,6 +45,9 @@ def fake_get_json(calls=None, fail_on=None):
             calls.append(url)
         if fail_on is not None and len(calls) == fail_on:
             raise RuntimeError("HTTP 500 (simulated)")
+        if "smovengo" in url:
+            name = url.rsplit("/", 1)[-1]
+            return json.loads((VELIB / name).read_text(encoding="utf-8"))
         kind = "air" if "air-quality" in url else "weather"
         return _fixture(kind, "seoul" if "Asia" in url else "paris")
 
@@ -53,11 +59,14 @@ def _run_live(out, calls=None, **kw):
     return run(CONFIG, out, fake_get_json(calls), NOW, demo=False, **kw)
 
 
-def test_live_run_weather_real_transport_bikes_demo(tmp_path):
+def test_live_run_weather_and_bikes_real_transport_demo(tmp_path):
     data = _load(_run_live(tmp_path))
     assert data["sections"]["weather"]["demo"] is False
     assert data["sections"]["transport"]["demo"] is True
-    assert data["sections"]["bikes"]["demo"] is True
+    bikes = data["sections"]["bikes"]
+    assert bikes["demo"] is False and bikes["source"] == "gbfs-velib"
+    assert bikes["summary"]["stations"] == 4 and bikes["excluded_stations"] == 3
+    assert bikes["as_of"] == "2026-12-18T05:20:00Z"
     assert (tmp_path / "data" / "dashboard.json").exists()
     assert not (tmp_path / "data" / "demo").exists()
 
@@ -74,11 +83,11 @@ def test_live_run_has_30_complete_days_per_city(tmp_path):
     assert data["generated_at"] == "2026-12-18T05:17:00Z"
 
 
-def test_live_run_makes_ten_requests_with_pauses(tmp_path):
+def test_live_run_makes_twelve_requests_with_pauses(tmp_path):
     calls, naps = [], []
     _run_live(tmp_path, calls, sleep=naps.append)
-    assert len(calls) == 10
-    assert naps == [1.0] * 9
+    assert len(calls) == 12  # 10 weather/air + 2 Velib
+    assert naps == [1.0] * 11
 
 
 def test_throttled_skips_wait_before_first_request():
@@ -118,7 +127,7 @@ def test_invalid_payload_writes_nothing(tmp_path):
 def test_transport_live_mode_exits_one_with_message(tmp_path, capsys):
     cfg = tmp_path / "config"
     shutil.copytree(CONFIG, cfg)
-    sources = {"weather": "live", "transport": "live", "bikes": "demo"}
+    sources = {"weather": "live", "transport": "live", "bikes": "live"}
     (cfg / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
     out = tmp_path / "out"
     code = main(
@@ -135,6 +144,7 @@ def test_transport_live_mode_exits_one_with_message(tmp_path, capsys):
 def test_use_cache_reads_saved_raw_without_requests(tmp_path):
     raw = tmp_path / "raw"
     first = _load(_run_live(tmp_path / "a", raw_dir=raw))
+    assert (raw / "velib-station-status" / "paris.json").exists()
     assert (raw / "open-meteo-weather" / "paris.json").exists()
     assert (raw / "open-meteo-air-quality" / "seoul.json").exists()
 
@@ -187,3 +197,25 @@ def test_main_network_failure_exits_one(tmp_path, capsys):
     assert main(args, get_json=offline, now_utc=NOW, sleep=lambda s: None) == 1
     assert "error:" in capsys.readouterr().err
     assert not (tmp_path / "o").exists()
+
+
+def test_demo_bikes_mode_in_live_run_stays_demo(tmp_path):
+    cfg = tmp_path / "config"
+    shutil.copytree(CONFIG, cfg)
+    sources = {"weather": "live", "transport": "demo", "bikes": "demo"}
+    (cfg / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
+    calls = []
+    out = run(cfg, tmp_path / "o", fake_get_json(calls), NOW, sleep=lambda s: None)
+    assert _load(out)["sections"]["bikes"]["demo"] is True
+    assert len(calls) == 10
+
+
+def test_velib_429_stops_without_output(tmp_path):
+    def get(url):
+        if "smovengo" in url:
+            raise RuntimeError("Request failed after 3 attempts (last status 429)")
+        return fake_get_json()(url)
+
+    with pytest.raises(RuntimeError):
+        run(CONFIG, tmp_path, get, NOW, sleep=lambda s: None)
+    assert not list(tmp_path.iterdir())

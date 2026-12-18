@@ -1,4 +1,4 @@
-"""Row-format checks shared by DEMO and future real data (replacement contract)."""
+"""Row-format checks shared by DEMO and real data (replacement contract)."""
 
 
 def _check_count(value, label: str) -> None:
@@ -23,15 +23,21 @@ def validate_transport_rows(rows: list[dict], line_ids: set[str]) -> None:
         _check_unique(seen, (row["line_id"], row["date"]))
 
 
-def validate_bike_rows(rows: list[dict], capacities: dict[str, int]) -> None:
+def _check_text(value, label: str) -> None:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{label}: expected non-empty string, got {value!r}")
+
+
+def validate_station_rows(rows: list[dict]) -> None:
+    """Station snapshot rows: DEMO and real data must both pass this contract."""
     seen: set = set()
     for row in rows:
-        if set(row) != {"station_id", "date", "mechanical", "ebike"}:
-            raise ValueError(f"bike row keys invalid: {sorted(row)}")
-        if row["station_id"] not in capacities:
-            raise ValueError(f"unknown station: {row['station_id']!r}")
-        _check_count(row["mechanical"], "mechanical")
-        _check_count(row["ebike"], "ebike")
-        if row["mechanical"] + row["ebike"] > capacities[row["station_id"]]:
-            raise ValueError(f"over capacity: {row['station_id']}")
-        _check_unique(seen, (row["station_id"], row["date"]))
+        if set(row) != {"id", "name", "capacity", "mechanical", "ebike", "docks"}:
+            raise ValueError(f"station row keys invalid: {sorted(row)}")
+        _check_text(row["id"], "id")
+        _check_text(row["name"], "name")
+        for key in ("capacity", "mechanical", "ebike", "docks"):
+            _check_count(row[key], key)
+        if row["capacity"] <= 0:
+            raise ValueError(f"capacity must be > 0: {row['id']}")
+        _check_unique(seen, (row["id"],))

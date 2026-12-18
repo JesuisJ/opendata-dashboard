@@ -14,12 +14,15 @@ def make_station_snapshot(station: dict, day: str) -> dict:
     total = math.floor(station["capacity"] * rate)
     ebike = math.floor(total * rng.uniform(0.2, 0.4))
     return {
-        "station_id": station["id"],
-        "date": day,
+        "id": station["id"],
+        "name": f"Demo station {station['id'].split('-')[-1].upper()}",
+        "capacity": station["capacity"],
         "mechanical": total - ebike,
         "ebike": ebike,
+        "docks": station["capacity"] - total,
     }
 
 
-def make_demo_bike_rows(stations: list[dict], dates: list[str]) -> list[dict]:
-    return [make_station_snapshot(s, day) for s in stations for day in dates]
+def make_demo_station_rows(stations: list[dict], day: str) -> list[dict]:
+    """One snapshot row per DEMO station for a single day."""
+    return [make_station_snapshot(s, day) for s in stations]

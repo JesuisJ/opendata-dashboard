@@ -1,0 +1,74 @@
+{
+ "lastUpdatedOther": 1797571200,
+ "ttl": 3600,
+ "data": {
+  "stations": [
+   {
+    "station_id": 101,
+    "stationCode": "101",
+    "name": "Rivoli - Louvre",
+    "lat": 48.85,
+    "lon": 2.35,
+    "capacity": 20,
+    "rental_methods": [
+     "CREDITCARD"
+    ]
+   },
+   {
+    "station_id": 102,
+    "stationCode": "102",
+    "name": "Bastille",
+    "lat": 48.85,
+    "lon": 2.35,
+    "capacity": 20,
+    "rental_methods": [
+     "CREDITCARD"
+    ]
+   },
+   {
+    "station_id": 103,
+    "stationCode": "103",
+    "name": "Nation",
+    "lat": 48.85,
+    "lon": 2.35,
+    "capacity": 20,
+    "rental_methods": [
+     "CREDITCARD"
+    ]
+   },
+   {
+    "station_id": 104,
+    "stationCode": "104",
+    "name": "Closed station",
+    "lat": 48.85,
+    "lon": 2.35,
+    "capacity": 20,
+    "rental_methods": [
+     "CREDITCARD"
+    ]
+   },
+   {
+    "station_id": 105,
+    "stationCode": "105",
+    "name": "Stale station",
+    "lat": 48.85,
+    "lon": 2.35,
+    "capacity": 20,
+    "rental_methods": [
+     "CREDITCARD"
+    ]
+   },
+   {
+    "station_id": 107,
+    "stationCode": "107",
+    "name": "Gare de Lyon",
+    "lat": 48.85,
+    "lon": 2.35,
+    "capacity": 30,
+    "rental_methods": [
+     "CREDITCARD"
+    ]
+   }
+  ]
+ }
+}

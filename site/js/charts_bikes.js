@@ -1,31 +1,10 @@
-// Shared bike charts: availability small multiples and the latest snapshot.
-import { baseOptions, color, dateScale, lineDataset, makeChart, nameScale, valueScale } from "./charts_common.js";
-import { formatDay, formatNumber, t } from "./i18n.js";
-import { toKey } from "./ui.js";
+// Shared bike charts for one current snapshot: top stations by bikes, and station status counts.
+import { baseOptions, color, makeChart, nameScale, valueScale } from "./charts_common.js";
+import { formatNumber, t } from "./i18n.js";
 
-export function stationName(station) {
-  return t(`bikes.station.${toKey(station.id)}`);
-}
-
-// One small-multiple cell: availability (%) of one station over the window, same 0-100 axis for all.
-export function buildStationTrendChart(canvas, section, station) {
-  const rates = section.summary.fill_rate_daily[station.id] ?? [];
-  const data = rates.map((v) => (v == null ? null : v * 100));
-  const labels = section.dates.map(formatDay);
-  const scales = { x: dateScale(labels, "edges"), y: valueScale({ max: 100, ticks: 3 }) };
-  const options = baseOptions({ unit: "%", scales });
-  options.scales.y.ticks.stepSize = 50;
-  const dataset = lineDataset({ label: stationName(station), data, hex: color("bike-mech"), area: true });
-  const config = { type: "line", data: { labels, datasets: [dataset] }, options };
-  return makeChart(canvas, config, section, 28);
-}
-
-function latestRow(section, station) {
-  const latest = section.summary.latest[station.id] ?? {};
-  const mechanical = latest.mechanical ?? null;
-  const ebike = latest.ebike ?? null;
-  const used = (mechanical ?? 0) + (ebike ?? 0);
-  return { mechanical, ebike, empty: station.capacity - used, used, capacity: station.capacity };
+function topRow(station) {
+  const used = station.mechanical + station.ebike;
+  return { ...station, used, empty: Math.max(station.capacity - used, 0) };
 }
 
 // Stack segment: 2px gap on its left edge, rounded right end (not on the first segment).
@@ -35,9 +14,9 @@ function stackDataset(label, data, hex, rounded) {
   return { label, data, backgroundColor: hex, borderColor: color("surface"), borderWidth, borderSkipped: false, borderRadius: radius };
 }
 
-export function buildLatestStackChart(canvas, section) {
-  const rows = section.stations.map((s) => latestRow(section, s));
-  const labels = section.stations.map(stationName);
+export function buildTopStationsChart(canvas, section) {
+  const rows = section.top_stations.map(topRow);
+  const labels = rows.map((r) => r.name);
   const scales = { x: { ...valueScale({ ticks: 4 }), stacked: true }, y: { ...nameScale(labels), stacked: true } };
   const options = baseOptions({ legend: true, horizontal: true, scales });
   options.layout.padding.right = 52;
@@ -49,4 +28,22 @@ export function buildLatestStackChart(canvas, section) {
     stackDataset(t("bikes.empty_docks"), rows.map((r) => r.empty), color("track"), true),
   ];
   return makeChart(canvas, { type: "bar", data: { labels, datasets }, options }, section);
+}
+
+// Station counts: no bike / some bikes / no free dock.
+export function statusCounts(summary) {
+  const { stations, empty_stations: empty, full_stations: full } = summary;
+  return [empty, Math.max(stations - empty - full, 0), full];
+}
+
+export function buildStatusChart(canvas, section) {
+  const counts = statusCounts(section.summary);
+  const labels = ["empty", "partial", "full"].map((k) => t(`bikes.status.${k}`));
+  const scales = { x: valueScale({ ticks: 4 }), y: nameScale(labels) };
+  const options = baseOptions({ horizontal: true, scales });
+  options.layout.padding.right = 52;
+  options.plugins.valueLabels = { mode: "all", peak: -1, texts: counts.map((n) => formatNumber(n, 0)) };
+  const hues = [color("track"), color("bike-mech"), color("bike-ebike")];
+  const dataset = { label: t("chart.bikes_status.axis"), data: counts, backgroundColor: hues, borderRadius: 4, borderSkipped: false };
+  return makeChart(canvas, { type: "bar", data: { labels, datasets: [dataset] }, options }, section);
 }

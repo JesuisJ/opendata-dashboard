@@ -9,11 +9,6 @@ import { LANGS, format, formatDateTime, formatNumber, t } from "./i18n.js";
 let focusTabNext = false;
 const TAB_ICONS = { weather: "weather", transport: "train", bikes: "bike" };
 
-// "demo-a" -> "demo_a" (translation keys use underscores). The only place this conversion is done.
-export function toKey(id) {
-  return id.replaceAll("-", "_");
-}
-
 export function destroyCharts(charts) {
   charts.splice(0).forEach((chart) => chart.destroy());
 }
@@ -89,8 +84,10 @@ export function renderAttribution(dashboard) {
   if (weather) {
     footer.append(isDemo(weather) ? attributionLine("info", t("attribution.demo_weather")) : attributionLine("source", t("attribution.weather")));
   }
-  const mobilityDemo = ["transport", "bikes"].some((name) => getSection(dashboard, name) && isDemo(getSection(dashboard, name)));
-  if (mobilityDemo) footer.append(attributionLine("info", t("attribution.demo_mobility")));
+  const transport = getSection(dashboard, "transport");
+  if (transport && isDemo(transport)) footer.append(attributionLine("info", t("attribution.demo_mobility")));
+  const bikes = getSection(dashboard, "bikes");
+  if (bikes) footer.append(isDemo(bikes) ? attributionLine("info", t("attribution.demo_bikes")) : attributionLine("source", t("attribution.bikes")));
 }
 
 function summaryCard({ hue, iconId, labelKey, value, unit = "", sub = null, swatch = null, section }) {
@@ -130,12 +127,19 @@ function transportCards(section) {
   ];
 }
 
+function percent(count, total) {
+  return total > 0 ? formatNumber((count / total) * 100, 0) : null;
+}
+
 function bikesCards(section) {
-  const rates = Object.values(section.summary.fill_rate_mean ?? {}).filter((v) => v != null);
-  const mean = rates.length ? (rates.reduce((a, b) => a + b, 0) / rates.length) * 100 : null;
+  const s = section.summary;
+  const share = (count) => format("bikes.share_sub", { count: formatNumber(count, 0), total: formatNumber(s.stations, 0) });
   return [
-    summaryCard({ hue: "bike-mech", iconId: "bike", labelKey: "summary.bikes.fill_rate", value: mean == null ? null : formatNumber(mean, 0), unit: "%",
-      sub: format("bikes.fill_sub", { count: section.stations.length }), section }),
+    summaryCard({ hue: "bike-mech", iconId: "bike", labelKey: "summary.bikes.total", value: formatNumber(s.bikes, 0),
+      sub: format("bikes.total_sub", { mechanical: formatNumber(s.mechanical, 0), ebike: formatNumber(s.ebike, 0) }), section }),
+    summaryCard({ hue: "bike-ebike", iconId: "bike", labelKey: "summary.bikes.ebike_share", value: percent(s.ebike, s.bikes), unit: "%", section }),
+    summaryCard({ hue: "bike-mech", iconId: "bike", labelKey: "summary.bikes.empty_share", value: percent(s.empty_stations, s.stations), unit: "%", sub: share(s.empty_stations), section }),
+    summaryCard({ hue: "bike-mech", iconId: "bike", labelKey: "summary.bikes.full_share", value: percent(s.full_stations, s.stations), unit: "%", sub: share(s.full_stations), section }),
   ];
 }
 

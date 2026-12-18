@@ -14,22 +14,20 @@ def test_committed_file_matches_fresh_demo_output(tmp_path):
 
 def test_committed_file_schema_and_demo_flags():
     data = json.loads(COMMITTED.read_text(encoding="utf-8"))
-    assert data["schema_version"] == 2
+    assert data["schema_version"] == 3
     sections = data["sections"]
     assert set(sections) == {"weather", "transport", "bikes"}
     assert all(sec["demo"] is True for sec in sections.values())
-    for name in ("transport", "bikes"):
-        assert sections[name]["source"].startswith("demo-")
-        assert len(sections[name]["dates"]) == 30
+    assert sections["transport"]["source"].startswith("demo-")
+    assert len(sections["transport"]["dates"]) == 30
+    assert sections["bikes"]["source"] == "demo-bikes"
     for city in sections["weather"]["cities"]:
         assert all(len(v) == 30 for v in city["series"].values())
 
 
-def test_committed_bikes_fill_rate_daily_shape():
+def test_committed_bikes_snapshot_shape():
     bikes = json.loads(COMMITTED.read_text(encoding="utf-8"))["sections"]["bikes"]
-    daily = bikes["summary"]["fill_rate_daily"]
-    assert set(daily) == {s["id"] for s in bikes["stations"]}
-    assert len(daily) == 5
-    for values in daily.values():
-        assert len(values) == len(bikes["dates"])
-        assert all(v is None or 0 <= v <= 1 for v in values)
+    assert bikes["snapshot"] == "current" and bikes["summary"]["stations"] == 5
+    assert len(bikes["top_stations"]) == 5
+    total = bikes["summary"]["mechanical"] + bikes["summary"]["ebike"]
+    assert total == bikes["summary"]["bikes"]

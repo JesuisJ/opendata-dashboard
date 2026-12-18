@@ -1,11 +1,11 @@
 // Builds the content of one tab: panel head, cards, chart cards. Wires data to charts.
-import { buildLatestStackChart, buildStationTrendChart, stationName } from "./charts_bikes.js";
+import { buildStatusChart, buildTopStationsChart } from "./charts_bikes.js";
 import { buildDailyTotalChart, buildLineTotalsChart, buildWeekdayChart } from "./charts_transport.js";
 import { buildEaqiChart, buildPm25Chart, buildPrecipChart, buildTemperatureChart } from "./charts_weather.js";
 import { getSection, hasAirData, isSectionUsable, pickCity } from "./data.js";
 import { renderDemoBadge, isDemo } from "./demo.js";
 import { clear, h, icon } from "./dom.js";
-import { format, formatFullDay, t } from "./i18n.js";
+import { format, formatDateTime, formatNumber, t } from "./i18n.js";
 import { renderCitySelector, renderSummaryCards, stateBox } from "./ui.js";
 
 const SECTION_ICON = { weather: "weather", transport: "train", bikes: "bike" };
@@ -81,32 +81,21 @@ function renderTransport(host, dashboard, ctx) {
   host.append(cards, grid);
 }
 
-function legendItem(colorVar, text) {
-  return h("span", {}, h("i", { style: `background:var(--${colorVar})` }), h("span", {}, text));
-}
-
-function trendMultiples(section, charts) {
-  const wrap = h("div", { class: "multiples" });
-  section.stations.forEach((station) => {
-    const canvas = h("canvas", { "aria-label": `${t("chart.bikes_trend.title")}: ${stationName(station)}` });
-    wrap.append(h("div", { class: "cell" }, h("h4", {}, stationName(station)), h("div", { class: "plot small" }, canvas)));
-    charts.push(buildStationTrendChart(canvas, section, station));
-  });
-  return wrap;
+function bikesScope(section) {
+  return section.demo === false ? t("bikes.scope") : t("bikes.scope_demo");
 }
 
 function renderBikes(host, dashboard, ctx) {
   const section = getSection(dashboard, "bikes");
-  host.append(panelHead("bikes", section, "info", format("bikes.scope", { count: section.stations.length })));
+  host.append(panelHead("bikes", section, section.demo === false ? "source" : "info", bikesScope(section)));
   const cards = h("div", { class: "cards" });
   renderSummaryCards(cards, "bikes", section);
-  const trend = chartCard({ titleKey: "chart.bikes_trend.title", unit: t("chart.bikes_trend.axis"), section, wide: true });
-  trend.figure.querySelector(".plot").replaceWith(trendMultiples(section, ctx.charts));
-  const legend = h("div", { class: "legend" }, legendItem("bike-mech", t("bikes.type.mechanical")), legendItem("bike-ebike", t("bikes.type.ebike")), legendItem("track", t("bikes.empty_docks")));
-  const latestDate = formatFullDay(section.dates[section.dates.length - 1]);
-  const latest = chartCard({ titleKey: "chart.bikes_latest.title", unit: format("bikes.latest_unit", { date: latestDate }), section, wide: true, size: "tall" });
-  ctx.charts.push(buildLatestStackChart(latest.canvas, section));
-  host.append(cards, h("div", { class: "grid" }, trend.figure, latest.figure));
+  const unit = format("bikes.top_unit", { datetime: formatDateTime(section.as_of) });
+  const top = chartCard({ titleKey: "chart.bikes_top.title", unit, section, wide: true, size: "tall" });
+  const status = chartCard({ titleKey: "chart.bikes_status.title", unit: t("chart.bikes_status.axis"), section, wide: true });
+  ctx.charts.push(buildTopStationsChart(top.canvas, section), buildStatusChart(status.canvas, section));
+  const note = h("p", { class: "note" }, format("bikes.excluded_note", { count: formatNumber(section.excluded_stations ?? 0, 0) }));
+  host.append(cards, h("div", { class: "grid" }, top.figure, status.figure), note);
 }
 
 const RENDERERS = { weather: renderWeather, transport: renderTransport, bikes: renderBikes };

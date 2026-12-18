@@ -1,0 +1,134 @@
+{
+ "lastUpdatedOther": 1797571200,
+ "ttl": 3600,
+ "data": {
+  "stations": [
+   {
+    "station_id": 101,
+    "stationCode": "101",
+    "num_bikes_available": 8,
+    "num_docks_available": 12,
+    "num_bikes_available_types": [
+     {
+      "mechanical": 5
+     },
+     {
+      "ebike": 3
+     }
+    ],
+    "is_installed": 1,
+    "is_renting": 1,
+    "is_returning": 1,
+    "last_reported": 1797570600
+   },
+   {
+    "station_id": 102,
+    "stationCode": "102",
+    "num_bikes_available": 0,
+    "num_docks_available": 20,
+    "num_bikes_available_types": [
+     {
+      "mechanical": 0
+     },
+     {
+      "ebike": 0
+     }
+    ],
+    "is_installed": 1,
+    "is_renting": 1,
+    "is_returning": 1,
+    "last_reported": 1797570600
+   },
+   {
+    "station_id": 103,
+    "stationCode": "103",
+    "num_bikes_available": 20,
+    "num_docks_available": 0,
+    "num_bikes_available_types": [
+     {
+      "mechanical": 10
+     },
+     {
+      "ebike": 10
+     }
+    ],
+    "is_installed": 1,
+    "is_renting": 1,
+    "is_returning": 1,
+    "last_reported": 1797570600
+   },
+   {
+    "station_id": 104,
+    "stationCode": "104",
+    "num_bikes_available": 2,
+    "num_docks_available": 18,
+    "num_bikes_available_types": [
+     {
+      "mechanical": 2
+     },
+     {
+      "ebike": 0
+     }
+    ],
+    "is_installed": 1,
+    "is_renting": 0,
+    "is_returning": 1,
+    "last_reported": 1797570600
+   },
+   {
+    "station_id": 105,
+    "stationCode": "105",
+    "num_bikes_available": 5,
+    "num_docks_available": 15,
+    "num_bikes_available_types": [
+     {
+      "mechanical": 4
+     },
+     {
+      "ebike": 1
+     }
+    ],
+    "is_installed": 1,
+    "is_renting": 1,
+    "is_returning": 1,
+    "last_reported": 1797312000
+   },
+   {
+    "station_id": 106,
+    "stationCode": "106",
+    "num_bikes_available": 6,
+    "num_docks_available": 14,
+    "num_bikes_available_types": [
+     {
+      "mechanical": 3
+     },
+     {
+      "ebike": 3
+     }
+    ],
+    "is_installed": 1,
+    "is_renting": 1,
+    "is_returning": 1,
+    "last_reported": 1797570600
+   },
+   {
+    "station_id": 107,
+    "stationCode": "107",
+    "num_bikes_available": 19,
+    "num_docks_available": 11,
+    "num_bikes_available_types": [
+     {
+      "mechanical": 15
+     },
+     {
+      "ebike": 4
+     }
+    ],
+    "is_installed": 1,
+    "is_renting": 1,
+    "is_returning": 1,
+    "last_reported": 1797570600
+   }
+  ]
+ }
+}
