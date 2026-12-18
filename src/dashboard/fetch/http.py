@@ -1,6 +1,7 @@
 """HTTP GET with retries. Knows nothing about any specific API."""
 
 import json
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -48,6 +49,14 @@ def _header(headers: dict, name: str) -> str | None:
     return None
 
 
+def _log_retry(attempt: int, max_attempts: int, status: int, wait: float, url: str) -> None:
+    """Print one retry line to stderr (status 0 = connection error)."""
+    print(
+        f"retry {attempt}/{max_attempts - 1} status={status} wait={wait}s url={url}",
+        file=sys.stderr,
+    )
+
+
 def get_json(url: str, *, opener=None, sleep=time.sleep, max_attempts: int = 3) -> dict:
     """GET a JSON object. Retry 429/5xx/connection errors; other 4xx fail at once."""
     if opener is None:
@@ -64,7 +73,9 @@ def get_json(url: str, *, opener=None, sleep=time.sleep, max_attempts: int = 3) 
         if attempt == max_attempts:
             break
         retry_after = parse_retry_after(_header(headers, "Retry-After"))
-        sleep(compute_wait(attempt, retry_after))
+        wait = compute_wait(attempt, retry_after)
+        _log_retry(attempt, max_attempts, status, wait, url)
+        sleep(wait)
     raise RuntimeError(
         f"Request failed after {max_attempts} attempts (last status {status}) for {url}"
     )
