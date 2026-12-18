@@ -6,23 +6,22 @@ import time
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from dashboard.bikes_flow import build_demo_bikes, build_live_bikes
 from dashboard.config import load_cities, load_lines, load_sources, load_stations
 from dashboard.demo.weather import make_demo_weather_rows
 from dashboard.fetch.http import get_json as http_get_json
 from dashboard.fetch.open_meteo import build_air_url, build_weather_url, fetch_city
 from dashboard.fetch.raw_store import load_raw, save_raw, wrap_raw
 from dashboard.render.view import (
-    build_bikes_section,
     build_city_view,
     build_dashboard,
     build_transport_section,
     build_weather_section,
 )
 from dashboard.render.write_json import write_json
-from dashboard.sources import supply_bike_rows, supply_transport_rows
-from dashboard.transform.bikes import pivot_by_station, summarize_bikes
+from dashboard.sources import supply_transport_rows
 from dashboard.transform.daily import air_daily_rows, merge_rows, weather_daily_rows
-from dashboard.transform.mobility_rows import validate_bike_rows, validate_transport_rows
+from dashboard.transform.mobility_rows import validate_transport_rows
 from dashboard.transform.summary import summarize_city
 from dashboard.transform.transport import pivot_by_line, summarize_transport
 from dashboard.transform.validate import validate_air, validate_weather
@@ -53,15 +52,6 @@ def build_transport(mode: str, lines: list[dict], dates: list[str]) -> dict:
     validate_transport_rows(rows, set(ids))
     series = pivot_by_line(rows, ids, dates)
     return build_transport_section(lines, dates, series, summarize_transport(series, dates), demo)
-
-
-def build_bikes(mode: str, stations: list[dict], dates: list[str]) -> dict:
-    rows, demo = supply_bike_rows(mode, stations, dates)
-    validate_bike_rows(rows, {s["id"]: s["capacity"] for s in stations})
-    series = pivot_by_station(rows, [s["id"] for s in stations], dates)
-    return build_bikes_section(
-        stations, dates, series, summarize_bikes(series, stations, dates), demo
-    )
 
 
 def process_city(city: dict, raw: dict, today: date, days: int) -> dict:
@@ -129,12 +119,25 @@ def run_demo(config_dir: Path, out_dir: Path) -> Path:
         "transport": build_transport(
             "demo", load_lines(config_dir / "transport_lines.json"), dates
         ),
-        "bikes": build_bikes("demo", load_stations(config_dir / "demo_bike_stations.json"), dates),
+        "bikes": build_demo_bikes(
+            load_stations(config_dir / "demo_bike_stations.json"),
+            DEMO_TODAY.isoformat(),
+            DEMO_GENERATED_AT,
+        ),
     }
     data = build_dashboard(sections, DEMO_GENERATED_AT, WINDOW_DAYS)
     path = Path(out_dir) / "data" / "demo" / "dashboard.json"
     write_json(path, data)
     return path
+
+
+def build_bikes(modes, config_dir, request, raw_dir, use_cache, now_utc) -> dict:
+    if modes["bikes"] == "demo":
+        stations = load_stations(config_dir / "demo_bike_stations.json")
+        day = now_utc.date().isoformat()
+        return build_demo_bikes(stations, day, now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    fetched_at = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return build_live_bikes(request, raw_dir, use_cache, fetched_at)
 
 
 def run_live(config_dir, out_dir, get_json, now_utc, raw_dir, use_cache, sleep) -> Path:
@@ -145,11 +148,10 @@ def run_live(config_dir, out_dir, get_json, now_utc, raw_dir, use_cache, sleep) 
     today = local_today(TRANSPORT_TIMEZONE, now_utc)
     dates = window_dates(today, WINDOW_DAYS)
     lines = load_lines(config_dir / "transport_lines.json")
-    stations = load_stations(config_dir / "demo_bike_stations.json")
     sections = {
         "weather": weather,
         "transport": build_transport(modes["transport"], lines, dates),
-        "bikes": build_bikes(modes["bikes"], stations, dates),
+        "bikes": build_bikes(modes, config_dir, request, raw_dir, use_cache, now_utc),
     }
     generated_at = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     path = Path(out_dir) / "data" / "dashboard.json"

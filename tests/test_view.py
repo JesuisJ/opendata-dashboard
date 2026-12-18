@@ -1,4 +1,5 @@
-from dashboard.pipeline import build_bikes, build_demo_weather, build_transport
+from dashboard.bikes_flow import build_demo_bikes
+from dashboard.pipeline import build_demo_weather, build_transport
 from dashboard.render.view import build_dashboard
 
 DATES = ["2026-12-14", "2026-12-15", "2026-12-16"]
@@ -11,7 +12,7 @@ def _sections():
     return {
         "weather": build_demo_weather(CITIES, DATES),
         "transport": build_transport("demo", LINES, DATES),
-        "bikes": build_bikes("demo", STATIONS, DATES),
+        "bikes": build_demo_bikes(STATIONS, DATES[-1], "2026-12-17T00:00:00Z"),
     }
 
 
@@ -20,8 +21,9 @@ def test_required_keys_per_section():
     assert {"demo", "sources", "cities"} <= set(s["weather"])
     need = {"demo", "source", "scope", "dates", "lines", "series", "summary"}
     assert need <= set(s["transport"])
-    assert {"demo", "source", "scope", "snapshot", "dates", "stations"} <= set(s["bikes"])
-    assert s["bikes"]["snapshot"] == "daily"
+    need_bikes = {"demo", "source", "scope", "snapshot", "as_of", "summary", "top_stations"}
+    assert need_bikes <= set(s["bikes"])
+    assert s["bikes"]["snapshot"] == "current"
 
 
 def test_array_lengths_match_dates():
@@ -32,11 +34,8 @@ def test_array_lengths_match_dates():
     assert all(len(v) == n for v in s["transport"]["series"].values())
     assert len(s["transport"]["summary"]["daily_total"]) == n
     assert len(s["transport"]["summary"]["weekday_mean"]) == 7
-    for entry in s["bikes"]["series"].values():
-        assert len(entry["mechanical"]) == n and len(entry["ebike"]) == n
-    daily = s["bikes"]["summary"]["fill_rate_daily"]
-    assert len(daily) == len(s["bikes"]["stations"])
-    assert all(len(v) == n for v in daily.values())
+    assert s["bikes"]["summary"]["stations"] == len(STATIONS)
+    assert len(s["bikes"]["top_stations"]) <= 10
 
 
 def test_demo_is_boolean_and_demo_source_implies_true():
@@ -49,5 +48,5 @@ def test_demo_is_boolean_and_demo_source_implies_true():
 
 def test_top_level_structure():
     data = build_dashboard(_sections(), "2026-12-17T00:00:00Z", 30)
-    assert data["schema_version"] == 2
+    assert data["schema_version"] == 3
     assert data["window_days"] == 30 and set(data["sections"]) == {"weather", "transport", "bikes"}

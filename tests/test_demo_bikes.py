@@ -1,34 +1,21 @@
-from datetime import date, timedelta
-
-from dashboard.demo.bikes import make_demo_bike_rows
+from dashboard.demo.bikes import make_demo_station_rows
+from dashboard.transform.mobility_rows import validate_station_rows
 
 STATIONS = [{"id": "demo-a", "capacity": 35}, {"id": "demo-b", "capacity": 24}]
 
 
-def days(start: date, n: int) -> list[str]:
-    return [(start + timedelta(days=i)).isoformat() for i in range(n)]
-
-
-def test_within_capacity():
-    caps = {s["id"]: s["capacity"] for s in STATIONS}
-    rows = make_demo_bike_rows(STATIONS, days(date(2026, 11, 17), 30))
-    assert len(rows) == 60
+def test_within_capacity_and_contract():
+    rows = make_demo_station_rows(STATIONS, "2026-12-17")
+    assert len(rows) == 2
+    validate_station_rows(rows)
     for r in rows:
-        assert r["mechanical"] >= 0 and r["ebike"] >= 0
-        assert r["mechanical"] + r["ebike"] <= caps[r["station_id"]]
+        assert r["mechanical"] + r["ebike"] + r["docks"] == r["capacity"]
 
 
 def test_deterministic():
-    d = days(date(2026, 11, 17), 10)
-    assert make_demo_bike_rows(STATIONS, d) == make_demo_bike_rows(STATIONS, d)
+    a = make_demo_station_rows(STATIONS, "2026-12-17")
+    assert a == make_demo_station_rows(STATIONS, "2026-12-17")
 
 
-def test_shifted_window_keeps_overlap():
-    a = {
-        (r["station_id"], r["date"]): r
-        for r in make_demo_bike_rows(STATIONS, days(date(2026, 11, 17), 20))
-    }
-    for r in make_demo_bike_rows(STATIONS, days(date(2026, 11, 18), 20)):
-        k = (r["station_id"], r["date"])
-        if k in a:
-            assert a[k] == r
+def test_demo_names_say_demo():
+    assert make_demo_station_rows(STATIONS, "2026-12-17")[0]["name"] == "Demo station A"

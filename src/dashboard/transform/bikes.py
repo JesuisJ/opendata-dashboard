@@ -1,56 +1,24 @@
-"""Bike rows to fill rates and latest snapshot."""
+"""Station rows to a snapshot summary (totals, empty/full counts, top stations)."""
+
+TOP_COUNT = 10
 
 
-def pivot_by_station(rows: list[dict], station_ids: list[str], dates: list[str]) -> dict[str, dict]:
-    index = {(r["station_id"], r["date"]): r for r in rows}
-    series = {}
-    for sid in station_ids:
-        found = [index.get((sid, d)) for d in dates]
-        series[sid] = {
-            "mechanical": [r["mechanical"] if r else None for r in found],
-            "ebike": [r["ebike"] if r else None for r in found],
-        }
-    return series
-
-
-def fill_rate(bikes: int | None, capacity: int) -> float | None:
-    if bikes is None:
-        return None
-    return bikes / capacity
-
-
-def _mean_fill_rate(entry: dict, capacity: int) -> float | None:
-    rates = []
-    for mech, ebike in zip(entry["mechanical"], entry["ebike"], strict=True):
-        if mech is not None and ebike is not None:
-            rates.append(fill_rate(mech + ebike, capacity))
-    return sum(rates) / len(rates) if rates else None
-
-
-def fill_rate_daily(entry: dict, capacity: int) -> list[float | None]:
-    """Per-date fill rate (0-1) for one station; None where either count is missing."""
-    return [
-        None if m is None or e is None else fill_rate(m + e, capacity)
-        for m, e in zip(entry["mechanical"], entry["ebike"], strict=True)
-    ]
-
-
-def latest_snapshot(series: dict, dates: list[str]) -> dict:
-    if not dates:
-        return {}
+def summarize_snapshot(stations: list[dict]) -> dict:
+    mechanical = sum(s["mechanical"] for s in stations)
+    ebike = sum(s["ebike"] for s in stations)
     return {
-        sid: {"mechanical": e["mechanical"][-1], "ebike": e["ebike"][-1]}
-        for sid, e in series.items()
+        "stations": len(stations),
+        "bikes": mechanical + ebike,
+        "mechanical": mechanical,
+        "ebike": ebike,
+        "docks": sum(s["docks"] for s in stations),
+        "empty_stations": sum(1 for s in stations if s["mechanical"] + s["ebike"] == 0),
+        "full_stations": sum(1 for s in stations if s["docks"] == 0),
     }
 
 
-def summarize_bikes(series: dict, stations: list[dict], dates: list[str]) -> dict:
-    return {
-        "fill_rate_mean": {
-            s["id"]: _mean_fill_rate(series[s["id"]], s["capacity"]) for s in stations
-        },
-        "fill_rate_daily": {
-            s["id"]: fill_rate_daily(series[s["id"]], s["capacity"]) for s in stations
-        },
-        "latest": latest_snapshot(series, dates),
-    }
+def top_stations(stations: list[dict], count: int = TOP_COUNT) -> list[dict]:
+    """Stations with the most bikes (ties broken by id so the output is stable)."""
+    ranked = sorted(stations, key=lambda s: (-(s["mechanical"] + s["ebike"]), s["id"]))
+    keys = ("id", "name", "mechanical", "ebike", "capacity")
+    return [{k: s[k] for k in keys} for s in ranked[:count]]

@@ -1,6 +1,6 @@
-"""Build the per-section structures of dashboard.json (schema_version 2)."""
+"""Build the per-section structures of dashboard.json (schema_version 3)."""
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 WEATHER_FIELDS = ("temp_max_c", "temp_min_c", "precip_mm", "pm25_mean", "eaqi_max")
 
 
@@ -27,16 +27,17 @@ def build_transport_section(lines, dates, series, summary, demo: bool) -> dict:
     }
 
 
-def build_bikes_section(stations, dates, series, summary, demo: bool) -> dict:
+def build_bikes_section(as_of: str, excluded: int, summary: dict, top: list, demo: bool) -> dict:
+    """One current snapshot (no history). `as_of` is the feed time in UTC."""
     return {
         "demo": demo,
         "source": "demo-bikes" if demo else "gbfs-velib",
         "scope": "paris",
-        "snapshot": "daily",
-        "dates": dates,
-        "stations": [{"id": s["id"], "capacity": s["capacity"]} for s in stations],
-        "series": series,
+        "snapshot": "current",
+        "as_of": as_of,
+        "excluded_stations": excluded,
         "summary": summary,
+        "top_stations": top,
     }
 
 
