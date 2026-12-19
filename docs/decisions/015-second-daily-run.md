@@ -15,6 +15,10 @@
 - 최종 리뷰(`docs/research/2026-12-18-final-review.md`) 3번: 요청 12개 중 1개만 최종 실패해도 그날 갱신 전체가 없다. 공유 IP의 일시적 429나 Vélib' 피드 일시 중단에 대비한다.
 - 무료 범위: 공개 저장소 표준 러너는 무료 (`docs/research/2026-12-18-api-actions-limits.md`). Open-Meteo 요청은 하루 10개에서 20개로 늘지만 일 한도 대비 여유가 크다.
 
+## 관찰
+
+- [2026-12-19] 첫 예약일: 05:17 UTC 실행이 약 5시간 31분 늦은 10:48 UTC에 시작해 성공했다. 11:50 UTC까지 11:23 UTC 실행은 시작되지 않았다. GitHub 문서: "The `schedule` event can be delayed during periods of high loads ... If the load is sufficiently high enough, some queued jobs may be dropped." (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows). 예약 시각은 보장되지 않으므로 화면의 갱신 시각과 36시간 경고(최종 리뷰 2번)가 기준이다.
+
 ## 날짜
 
 - 2026-12-18: PO 결정 (최종 리뷰 3번 추천안).
