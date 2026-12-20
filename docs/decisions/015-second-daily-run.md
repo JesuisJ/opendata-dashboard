@@ -17,7 +17,7 @@
 
 ## 관찰
 
-- [2026-12-19] 첫 예약일: 05:17 UTC 실행이 약 5시간 31분 늦은 10:48 UTC에 시작해 성공했다. 11:50 UTC까지 11:23 UTC 실행은 시작되지 않았다. GitHub 문서: "The `schedule` event can be delayed during periods of high loads ... If the load is sufficiently high enough, some queued jobs may be dropped." (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows). 예약 시각은 보장되지 않으므로 화면의 갱신 시각과 36시간 경고(최종 리뷰 2번)가 기준이다.
+- [2026-12-19] 첫 예약일: 05:17 UTC 실행이 약 5시간 31분 늦은 10:48 UTC에 시작해 성공했다. 11:50 UTC까지 11:23 UTC 실행은 시작되지 않았다. GitHub 문서: "The `schedule` event can be delayed during periods of high loads ... If the load is sufficiently high enough, some queued jobs may be dropped." (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows). [갱신] 11:23 UTC 실행은 약 4시간 34분 늦은 15:57 UTC에 시작해 성공했다 (그날 두 실행 모두 성공, 이력은 첫 값 유지). 예약 시각은 보장되지 않으므로 화면의 갱신 시각과 36시간 경고(최종 리뷰 2번)가 기준이다.
 
 ## 날짜
 
