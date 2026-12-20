@@ -1,5 +1,6 @@
 {
   "app.title": "Open Data Dashboard",
+  "app.description": "Daily open data on weather and air quality in French and Korean cities, Paris traffic disruptions and Vélib' bikes, shown as charts. Updated automatically.",
   "app.updated": "Updated {datetime} UTC · last {days} days",
   "nav.language": "Language",
   "nav.sections": "Sections",

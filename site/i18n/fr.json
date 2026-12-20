@@ -1,5 +1,6 @@
 {
   "app.title": "Tableau de bord des données ouvertes",
+  "app.description": "Données ouvertes quotidiennes : météo et qualité de l'air de villes françaises et coréennes, perturbations des transports à Paris et Vélib', en graphiques. Mise à jour automatique.",
   "app.updated": "Mis à jour {datetime} UTC · {days} derniers jours",
   "nav.language": "Langue",
   "nav.sections": "Sections",

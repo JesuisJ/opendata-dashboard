@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" data-i18n-content="app.description" content="Daily open data on weather and air quality in French and Korean cities, Paris traffic disruptions and Vélib' bikes, shown as charts. Updated automatically.">
+<meta name="theme-color" content="#0f1115">
 <title data-i18n="app.title">Open Data Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230b0f14'/%3E%3Cpath d='M5 18V11M10 18V6M15 18v-8M20 18V9' stroke='%236cb6ff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -57,7 +60,7 @@
   <div class="wrap tablist" id="tablist" role="tablist" data-i18n-aria-label="nav.sections"></div>
 </nav>
 
-<main class="wrap" id="content">
+<main class="wrap" id="content" aria-busy="true">
   <div class="state"><div data-i18n="status.loading"></div></div>
 </main>
 
@@ -65,7 +68,7 @@
   <div class="wrap" id="attribution"></div>
 </footer>
 
-<script src="vendor/chart.umd.min.js"></script>
+<script defer src="vendor/chart.umd.min.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
