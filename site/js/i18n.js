@@ -40,11 +40,12 @@ export function t(key) {
   return strings[key] ?? base[key] ?? key;
 }
 
-// Picks "<key>.one" when it exists and the plural category of a numeric count is "one".
+// Picks "<key>.one" when the current language has it and the count's plural category is "one".
+// Only the current language is checked, so a missing form never falls back to English text.
 function pluralKey(key, count) {
   if (typeof count !== "number") return key;
   const oneKey = `${key}.one`;
-  const hasOne = oneKey in strings || oneKey in base;
+  const hasOne = oneKey in strings;
   return hasOne && new Intl.PluralRules(current).select(count) === "one" ? oneKey : key;
 }
 
