@@ -10,7 +10,7 @@
 |---|---|---|---|
 | Open-Meteo 날씨 | 불필요 (실제 호출 확인) | CC BY 4.0. 무료는 비상업만, 일 10,000회 | **1차 채택** |
 | Open-Meteo 대기질 (EAQI, PM2.5) | 불필요 (실제 호출 확인) | CC BY 4.0 + CAMS 출처 표기 | **1차 채택** |
-| IDFM 교통 장애 (PRIM) | 필요 (계정 + API 키) | Mobility License (API), Open License (정적 데이터) | 보류. 키 필요 |
+| IDFM 교통 장애 (PRIM) | 필요 (계정 + API 키) | Mobility License (API), Open License (정적 데이터) | DEMO 확정 (017 결정). PRIM 가입 불가 |
 | Vélib' (GBFS) | 불필요 (공개 GBFS 피드, 실제 호출 확인) | ODbL (data.gouv.fr·opendata.paris.fr 확인, 2026-12-18) | **채택** (현재 스냅샷, 010 결정) |
 
 상세: `docs/decisions/001-data-source.md`
