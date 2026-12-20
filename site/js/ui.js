@@ -142,7 +142,7 @@ function transportCards(section) {
   return [
     summaryCard({ hue: "transport", iconId: "train", labelKey: "summary.transport.total", value: section.summary.total == null ? null : formatNumber(section.summary.total, 0), section }),
     summaryCard({ hue: "transport", iconId: "route", labelKey: "summary.transport.top_line", value: top?.total == null ? null : top.label,
-      sub: top?.total == null ? null : format("transport.top_count", { count: formatNumber(top.total, 0) }), section }),
+      sub: top?.total == null ? null : format("transport.top_count", { count: top.total }), section }),
   ];
 }
 
@@ -152,7 +152,7 @@ function percent(count, total) {
 
 function bikesCards(section) {
   const s = section.summary;
-  const share = (count) => format("bikes.share_sub", { count: formatNumber(count, 0), total: formatNumber(s.stations, 0) });
+  const share = (count) => format("bikes.share_sub", { count, total: formatNumber(s.stations, 0) });
   return [
     summaryCard({ hue: "bike-mech", iconId: "bike", labelKey: "summary.bikes.total", value: formatNumber(s.bikes, 0),
       sub: format("bikes.total_sub", { mechanical: formatNumber(s.mechanical, 0), ebike: formatNumber(s.ebike, 0) }), section }),

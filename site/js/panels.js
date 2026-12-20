@@ -125,7 +125,7 @@ function renderBikes(host, dashboard, ctx) {
   const statusLabel = countLabel("chart.bikes_status.title", 3);
   const status = chartCard({ titleKey: "chart.bikes_status.title", unit: t("chart.bikes_status.axis"), section, wide: true, label: statusLabel, table: statusTable(section) });
   ctx.charts.push(buildTopStationsChart(top.canvas, section), buildStatusChart(status.canvas, section));
-  const note = h("p", { class: "note" }, format("bikes.excluded_note", { count: formatNumber(section.excluded_stations ?? 0, 0) }));
+  const note = h("p", { class: "note" }, format("bikes.excluded_note", { count: section.excluded_stations ?? 0 }));
   host.append(cards, h("div", { class: "grid" }, top.figure, status.figure, ...historyCards(dashboard, ctx)), note);
 }
 

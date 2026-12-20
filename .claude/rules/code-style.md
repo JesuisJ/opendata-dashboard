@@ -16,6 +16,7 @@
 
 - 새 기능에는 테스트를 함께 쓴다.
 - 테스트는 실제로 실행하고 결과를 그대로 보고한다.
+- JS 테스트: `tests/js/*.test.mjs`(node:test 단위), `tests/ui/smoke.mjs`(Playwright 화면 스모크).
 - 테스트를 약하게 바꾸거나 지워서 통과시키지 않는다.
 
 ## 화면

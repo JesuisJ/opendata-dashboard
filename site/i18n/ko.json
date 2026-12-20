@@ -1,5 +1,6 @@
 {
   "app.title": "오픈 데이터 대시보드",
+  "app.description": "프랑스·한국 도시의 날씨와 대기질, 파리 교통 장애, 벨리브 자전거 공공 데이터를 매일 그래프로 보여 줍니다. 자동으로 갱신됩니다.",
   "app.updated": "{datetime} UTC 갱신 · 최근 {days}일",
   "nav.language": "언어",
   "nav.sections": "섹션",

@@ -7,11 +7,28 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 
 from dashboard.pipeline import main, process_city, run, throttled
+from dashboard.store.history_file import write_month_files
+from dashboard.transform import bikes_checks
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "open_meteo"
 NOW = datetime(2026, 12, 18, 5, 17, tzinfo=UTC)
 
 CONFIG = Path(__file__).resolve().parent.parent / "config"
+
+
+REAL_LIMITS = dict(bikes_checks.SNAPSHOT_LIMITS)
+TINY_FEED_LIMITS = {
+    "feed_size": (1, 100),
+    "excluded_share": (0.0, 0.9),
+    "bikes": (1, 100),
+    "ebike_share": (0.0, 1.0),
+}
+
+
+@pytest.fixture(autouse=True)
+def tiny_feed_limits(monkeypatch):
+    """The recorded fixture has only 7 stations, so use fixture-sized limits by default."""
+    monkeypatch.setattr(bikes_checks, "SNAPSHOT_LIMITS", TINY_FEED_LIMITS)
 
 
 def _load(path):
@@ -335,3 +352,38 @@ def test_mobility_use_cache_matches_live(tmp_path):
     assert (raw / "paris-multimodal-counts" / "paris.json").exists()
     out = run(CONFIG, tmp_path / "b", None, NOW, raw_dir=raw, use_cache=True)
     assert _load(out)["sections"]["mobility"] == first
+
+
+def test_real_limits_reject_small_fixture_feed(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(bikes_checks, "SNAPSHOT_LIMITS", REAL_LIMITS)
+    out = tmp_path / "o"
+    hout = tmp_path / "hout"
+    (tmp_path / "hin").mkdir()
+    code = main(
+        ["--out", str(out), "--history-in", str(tmp_path / "hin"), "--history-out", str(hout)],
+        get_json=fake_get_json(), now_utc=NOW, sleep=lambda s: None,
+    )  # fmt: skip
+    assert code == 1 and "velib:" in capsys.readouterr().err
+    assert not (out / "data" / "dashboard.json").exists() and not hout.exists()
+
+
+def test_history_doubling_vs_yesterday_fails_without_output(tmp_path):
+    hin = tmp_path / "hin"
+    write_month_files(hin, [_yesterday_record(bikes=5)])
+    hout = tmp_path / "hout"
+    with pytest.raises(ValueError, match="velib: bikes change"):
+        _run_live(tmp_path / "out", history=(hin, hout))
+    assert not hout.exists() and not (tmp_path / "out" / "data" / "dashboard.json").exists()
+
+
+def _yesterday_record(bikes):
+    return {
+        "date": "2026-12-17", "as_of": "2026-12-17T05:20:00Z", "stations": 4, "bikes": bikes,
+        "mechanical": bikes - 1, "ebike": 1, "docks": 5, "empty_stations": 0,
+        "full_stations": 0, "partial_stations": 4, "excluded_stations": 3,
+    }  # fmt: skip
+
+
+def test_demo_run_passes_with_real_limits(tmp_path, monkeypatch):
+    monkeypatch.setattr(bikes_checks, "SNAPSHOT_LIMITS", REAL_LIMITS)
+    assert main(["--demo", "--out", str(tmp_path / "o")]) == 0

@@ -22,3 +22,13 @@ jobs:
         run: ruff format --check .
       - name: Test
         run: pytest
+      - name: Node version
+        run: node --version
+      - name: JS unit tests
+        run: node --test "tests/js/*.test.mjs"
+      - name: Install UI test tools
+        run: npm ci
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: UI smoke test
+        run: node tests/ui/smoke.mjs

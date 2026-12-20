@@ -41,6 +41,7 @@ function renderAll() {
 }
 
 function render() {
+  document.getElementById("content").removeAttribute("aria-busy");
   applyTranslations(document);
   renderLanguageSelector(state.lang, setLanguage);
   if (state.dashboard) renderAll();

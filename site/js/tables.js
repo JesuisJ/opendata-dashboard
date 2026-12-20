@@ -105,11 +105,11 @@ export function periodLabel(titleKey, dates) {
 }
 
 export function countLabel(titleKey, count) {
-  return `${t(titleKey)}. ${format("chart.aria.items", { count: formatNumber(count, 0) })}`;
+  return `${t(titleKey)}. ${format("chart.aria.items", { count })}`;
 }
 
 export function stationsLabel(titleKey, count, asOf) {
-  return `${t(titleKey)}. ${format("chart.aria.stations", { count: formatNumber(count, 0), datetime: formatDateTime(asOf) })}`;
+  return `${t(titleKey)}. ${format("chart.aria.stations", { count, datetime: formatDateTime(asOf) })}`;
 }
 
 export function mobilityDailyTable(section) {
