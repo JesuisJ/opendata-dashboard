@@ -40,8 +40,19 @@ export function t(key) {
   return strings[key] ?? base[key] ?? key;
 }
 
+// Picks "<key>.one" when the current language has it and the count's plural category is "one".
+// Only the current language is checked, so a missing form never falls back to English text.
+function pluralKey(key, count) {
+  if (typeof count !== "number") return key;
+  const oneKey = `${key}.one`;
+  const hasOne = oneKey in strings;
+  return hasOne && new Intl.PluralRules(current).select(count) === "one" ? oneKey : key;
+}
+
+// A numeric params.count selects the plural form and is shown localized (no decimals).
 export function format(key, params = {}) {
-  return t(key).replace(/\{(\w+)\}/g, (match, name) => (name in params ? params[name] : match));
+  const values = typeof params.count === "number" ? { ...params, count: formatNumber(params.count, 0) } : params;
+  return t(pluralKey(key, params.count)).replace(/\{(\w+)\}/g, (match, name) => (name in values ? values[name] : match));
 }
 
 export function applyTranslations(root = document) {
