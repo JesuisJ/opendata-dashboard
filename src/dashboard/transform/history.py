@@ -46,6 +46,15 @@ def _check_record(record: object) -> None:
         date.fromisoformat(record["date"])
     except ValueError as exc:
         raise ValueError(f"history: bad date {record['date']!r}") from exc
+    _check_totals(record)
+
+
+def _check_totals(record: dict) -> None:
+    if record["bikes"] != record["mechanical"] + record["ebike"]:
+        raise ValueError("history: bikes must equal mechanical + ebike")
+    for key in ("empty_stations", "full_stations", "partial_stations"):
+        if record[key] > record["stations"]:
+            raise ValueError(f"history: {key} exceeds stations")
 
 
 def validate_history(records: list[dict]) -> None:
