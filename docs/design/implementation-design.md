@@ -357,6 +357,7 @@ v1과 같음. 요약:
 | test_i18n.py | en/fr/ko 키 집합 같음, 빈 값 없음, `index.html`의 `data-i18n` 키가 en.json에 있음, `demo.badge`가 3개 언어 모두 `DEMO`, `{sources}` 자리표시자가 3개 언어 모두 있음 |
 | test_demo_file.py | 커밋된 `site/data/demo/dashboard.json`이 `--demo` 출력과 같고 모든 섹션 `demo: true` |
 
+- [갱신 2026-12-20] 이제 JS 단위 테스트(`tests/js/*.test.mjs`)와 화면 스모크(`tests/ui/smoke.mjs`, 4개 탭 × 3개 언어 × 2개 폭 = 24조합)가 CI에서 돈다 (#45, #54). 아래는 처음 설계 당시 기록이다.
 - JS는 자동 테스트를 두지 않는다 (빌드·npm 없음). 로컬 서버(`python -m http.server`)로 확인하고 스크린샷 보고:
   - 3개 탭 × 3개 언어. 교통·자전거의 모든 차트 제목에 배지, 캔버스에 워터마크, 날씨 탭에는 배지 없음.
   - 실경로 JSON(혼합)에서 배너가 `partial` 문구, DEMO JSON에서 `all` 문구.
