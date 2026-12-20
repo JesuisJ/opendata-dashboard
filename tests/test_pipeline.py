@@ -2,6 +2,7 @@ import json
 import shutil
 from datetime import UTC, date, datetime
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import pytest
 
@@ -37,6 +38,15 @@ def _fixture(kind, city):
     return json.loads((FIX / f"{kind}_{city}.json").read_text(encoding="utf-8"))
 
 
+COUNTS = Path(__file__).resolve().parent / "fixtures" / "paris_counts" / "raw.json"
+
+
+def _counts_page(url):
+    """Serve the recorded rows 100 at a time, like the API's offset/limit."""
+    offset = int(parse_qs(urlparse(url).query)["offset"][0])
+    return {"results": _load(COUNTS)["results"][offset : offset + 100]}
+
+
 def fake_get_json(calls=None, fail_on=None):
     """Serve recorded fixtures: Seoul for Asia/Seoul URLs, Paris otherwise."""
 
@@ -45,6 +55,8 @@ def fake_get_json(calls=None, fail_on=None):
             calls.append(url)
         if fail_on is not None and len(calls) == fail_on:
             raise RuntimeError("HTTP 500 (simulated)")
+        if "opendata.paris.fr" in url:
+            return _counts_page(url)
         if "smovengo" in url:
             name = url.rsplit("/", 1)[-1]
             return json.loads((VELIB / name).read_text(encoding="utf-8"))
@@ -86,8 +98,8 @@ def test_live_run_has_30_complete_days_per_city(tmp_path):
 def test_live_run_makes_twelve_requests_with_pauses(tmp_path):
     calls, naps = [], []
     _run_live(tmp_path, calls, sleep=naps.append)
-    assert len(calls) == 12  # 10 weather/air + 2 Velib
-    assert naps == [1.0] * 11
+    assert len(calls) == 15  # 10 weather/air + 2 Velib + 3 Paris counts pages
+    assert naps == [1.0] * 14
 
 
 def test_throttled_skips_wait_before_first_request():
@@ -127,7 +139,7 @@ def test_invalid_payload_writes_nothing(tmp_path):
 def test_transport_live_mode_exits_one_with_message(tmp_path, capsys):
     cfg = tmp_path / "config"
     shutil.copytree(CONFIG, cfg)
-    sources = {"weather": "live", "transport": "live", "bikes": "live"}
+    sources = {"weather": "live", "transport": "live", "bikes": "live", "mobility": "live"}
     (cfg / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
     out = tmp_path / "out"
     code = main(
@@ -202,16 +214,18 @@ def test_main_network_failure_exits_one(tmp_path, capsys):
 def test_demo_bikes_mode_in_live_run_stays_demo(tmp_path):
     cfg = tmp_path / "config"
     shutil.copytree(CONFIG, cfg)
-    sources = {"weather": "live", "transport": "demo", "bikes": "demo"}
+    sources = {"weather": "live", "transport": "demo", "bikes": "demo", "mobility": "live"}
     (cfg / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
     calls = []
     out = run(cfg, tmp_path / "o", fake_get_json(calls), NOW, sleep=lambda s: None)
     assert _load(out)["sections"]["bikes"]["demo"] is True
-    assert len(calls) == 10
+    assert len(calls) == 13
 
 
 def test_velib_429_stops_without_output(tmp_path):
     def get(url):
+        if "opendata.paris.fr" in url:
+            return _counts_page(url)
         if "smovengo" in url:
             raise RuntimeError("Request failed after 3 attempts (last status 429)")
         return fake_get_json()(url)
@@ -229,7 +243,7 @@ def _history_run(tmp_path, **kw):
 def test_history_run_adds_section_and_files(tmp_path):
     data = _load(_history_run(tmp_path))
     section = data["sections"]["bikes_history"]
-    assert data["schema_version"] == 4
+    assert data["schema_version"] == 5
     assert section["demo"] is False and section["source"] == "gbfs-velib-history"
     assert section["days"] == 1 and section["records"][0]["date"] == "2026-12-18"
     assert (tmp_path / "hout/velib/2026-12.jsonl").exists()
@@ -292,3 +306,32 @@ def test_missing_history_dir_exits_one_without_output(tmp_path, capsys):
         get_json=fake_get_json(), now_utc=NOW, sleep=lambda s: None,
     )  # fmt: skip
     assert code == 1 and not (tmp_path / "o" / "data" / "dashboard.json").exists()
+
+
+def test_live_run_mobility_section_from_fixture(tmp_path):
+    section = _load(_run_live(tmp_path))["sections"]["mobility"]
+    assert section["demo"] is False and section["source"] == "paris-multimodal-counts"
+    assert section["license"] == "ODbL" and section["provider"] == "Ville de Paris"
+    assert section["dates"][0] == "2026-11-18" and section["dates"][-1] == "2026-12-17"
+    assert len(section["series"]["bikes"]) == 30
+    assert section["series"]["bikes"][-1] == 275786  # real 2026-12-17 total in the fixture
+    assert section["series"]["bikes"][section["dates"].index("2026-12-11")] is None
+
+
+def test_mobility_failure_stops_without_output(tmp_path):
+    def get(url):
+        if "opendata.paris.fr" in url:
+            raise RuntimeError("Request failed after 3 attempts (last status 500)")
+        return fake_get_json()(url)
+
+    with pytest.raises(RuntimeError):
+        run(CONFIG, tmp_path, get, NOW, sleep=lambda s: None)
+    assert not list(tmp_path.iterdir())
+
+
+def test_mobility_use_cache_matches_live(tmp_path):
+    raw = tmp_path / "raw"
+    first = _load(_run_live(tmp_path / "a", raw_dir=raw))["sections"]["mobility"]
+    assert (raw / "paris-multimodal-counts" / "paris.json").exists()
+    out = run(CONFIG, tmp_path / "b", None, NOW, raw_dir=raw, use_cache=True)
+    assert _load(out)["sections"]["mobility"] == first

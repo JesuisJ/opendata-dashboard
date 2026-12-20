@@ -14,6 +14,7 @@ from dashboard.fetch.http import get_json as http_get_json
 from dashboard.fetch.open_meteo import build_air_url, build_weather_url, fetch_city
 from dashboard.fetch.raw_store import load_raw, save_raw, wrap_raw
 from dashboard.history_flow import build_bikes_history
+from dashboard.mobility_flow import build_demo_mobility, build_live_mobility
 from dashboard.render.view import (
     build_bikes_history_section,
     build_city_view,
@@ -131,6 +132,7 @@ def run_demo(config_dir: Path, out_dir: Path) -> Path:
     stations = load_stations(config_dir / "demo_bike_stations.json")
     history = make_demo_history(stations, DEMO_TODAY)
     sections["bikes_history"] = build_bikes_history_section(history, True)
+    sections["mobility"] = build_demo_mobility(DEMO_TODAY)
     data = build_dashboard(sections, DEMO_GENERATED_AT, WINDOW_DAYS)
     path = Path(out_dir) / "data" / "demo" / "dashboard.json"
     write_json(path, data)
@@ -144,6 +146,14 @@ def build_bikes(modes, config_dir, request, raw_dir, use_cache, now_utc) -> dict
         return build_demo_bikes(stations, day, now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
     fetched_at = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     return build_live_bikes(request, raw_dir, use_cache, fetched_at, now_utc)
+
+
+def build_mobility(modes, request, raw_dir, use_cache, now_utc) -> dict:
+    today = local_today(TRANSPORT_TIMEZONE, now_utc)
+    if modes["mobility"] == "demo":
+        return build_demo_mobility(today)
+    fetched_at = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return build_live_mobility(request, raw_dir, use_cache, today, fetched_at)
 
 
 def add_history(sections: dict, history: tuple | None, today: date) -> None:
@@ -168,6 +178,7 @@ def run_live(
         "weather": weather,
         "transport": build_transport(modes["transport"], lines, dates),
         "bikes": build_bikes(modes, config_dir, request, raw_dir, use_cache, now_utc),
+        "mobility": build_mobility(modes, request, raw_dir, use_cache, now_utc),
     }
     add_history(sections, history, today)
     generated_at = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")

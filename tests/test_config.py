@@ -21,7 +21,9 @@ def test_real_configs_load():
 
 
 def test_sources_invalid_mode(tmp_path):
-    p = write(tmp_path, {"weather": "live", "transport": "fake", "bikes": "demo"})
+    p = write(
+        tmp_path, {"weather": "live", "transport": "fake", "bikes": "demo", "mobility": "demo"}
+    )
     with pytest.raises(ValueError):
         load_sources(p)
 
