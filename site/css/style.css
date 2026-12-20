@@ -20,11 +20,12 @@
   --c-coral: #d18c5d;       /* apricot (warm accent) */
   --c-lavender: #9a8bd7;    /* lavender (air) */
   --c-teal: #3ea692;        /* sea teal (bikes) */
+  --c-rose: #c97da1;        /* dusty rose (mobility) */
   --c-teal-2: #8ed5c4;      /* teal, light step (2nd stack segment) */
   /* soft steps: same hue, L 0.55-0.60, C 0.05-0.06. Used for the non-highlighted bars */
-  --c-blue-soft: #5b7797; --c-coral-soft: #9c766c; --c-lavender-soft: #726d8d; --c-teal-soft: #547e74;
+  --c-blue-soft: #5b7797; --c-coral-soft: #9c766c; --c-lavender-soft: #726d8d; --c-teal-soft: #547e74; --c-rose-soft: #916a7c;
   /* roles */
-  --sec-weather: var(--c-blue); --sec-transport: var(--c-coral); --sec-bikes: var(--c-teal);
+  --sec-weather: var(--c-blue); --sec-transport: var(--c-coral); --sec-bikes: var(--c-teal); --sec-mobility: var(--c-rose);
   --temp-max: var(--c-coral); --temp-min: var(--c-blue); --precip: var(--c-blue); --precip-soft: var(--c-blue-soft);
   --air: var(--c-lavender); --transport: var(--c-coral); --transport-soft: var(--c-coral-soft);
   --bike-mech: var(--c-teal); --bike-ebike: var(--c-teal-2);
@@ -84,7 +85,7 @@ nav.tabs { border-bottom: 1px solid var(--border); background: var(--page); }
 .tab .ico { color: var(--tc); }
 .tab .badge { margin-inline-start: 0; }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--tc); }
-.tab.weather { --tc: var(--sec-weather); } .tab.transport { --tc: var(--sec-transport); } .tab.bikes { --tc: var(--sec-bikes); }
+.tab.weather { --tc: var(--sec-weather); } .tab.transport { --tc: var(--sec-transport); } .tab.bikes { --tc: var(--sec-bikes); } .tab.mobility { --tc: var(--sec-mobility); }
 
 main { padding-bottom: 40px; }
 .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 24px 0 12px; }
@@ -92,7 +93,7 @@ main { padding-bottom: 40px; }
 .panel-head h2 .ico { color: var(--sc); }
 .panel-head h2 .badge { margin-inline-start: 0; }
 .panel-head .scope { color: var(--ink-2); font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
-.sec-weather { --sc: var(--sec-weather); } .sec-transport { --sc: var(--sec-transport); } .sec-bikes { --sc: var(--sec-bikes); }
+.sec-weather { --sc: var(--sec-weather); } .sec-transport { --sc: var(--sec-transport); } .sec-bikes { --sc: var(--sec-bikes); } .sec-mobility { --sc: var(--sec-mobility); }
 
 /* city selector */
 .cities { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
@@ -165,8 +166,10 @@ footer .ico { margin-top: 1px; vertical-align: 0; }
   figure.chart { padding: 12px 12px 8px; }
   .cities { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .chip { flex: none; }
-  .tablist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; }
+  .tablist { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 0; }
   .tab { flex-direction: column; gap: 4px; white-space: normal; font-size: 13px; line-height: 1.25; padding: 10px 6px 8px; text-align: center; }
 }
 
 .note { color: var(--ink-2); font-size: 12px; margin: 12px 0 0; }
+p.note { display: flex; gap: 8px; align-items: flex-start; }
+p.note .ico { margin-top: 1px; vertical-align: 0; }

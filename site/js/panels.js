@@ -1,4 +1,5 @@
 // Builds the content of one tab: panel head, cards, chart cards. Wires data to charts.
+import { buildDailyChart, buildShareChart } from "./charts_mobility.js";
 import { buildStatusChart, buildTopStationsChart } from "./charts_bikes.js";
 import { buildBikesTrendChart, buildStationsTrendChart } from "./charts_history.js";
 import { buildDailyTotalChart, buildLineTotalsChart, buildWeekdayChart } from "./charts_transport.js";
@@ -6,11 +7,12 @@ import { buildEaqiChart, buildPm25Chart, buildPrecipChart, buildTemperatureChart
 import { getSection, hasAirData, isSectionUsable, pickCity } from "./data.js";
 import { renderDemoBadge, isDemo } from "./demo.js";
 import { clear, h, icon } from "./dom.js";
-import { format, formatDateTime, formatNumber, t } from "./i18n.js";
-import { bikesTrendTable, dailyTotalTable, countLabel, eaqiTable, lineTotalsTable, periodLabel, pm25Table, precipTable, statusTable, stationsTrendTable, stationsLabel, tableDetails, temperatureTable, topStationsTable, weekdayTable } from "./tables.js";
+import { format, formatDateTime, formatDay, formatList, formatNumber, t } from "./i18n.js";
+import { missingDates } from "./mobility_stats.js";
+import { bikesTrendTable, mobilityDailyTable, mobilityShareTable, dailyTotalTable, countLabel, eaqiTable, lineTotalsTable, periodLabel, pm25Table, precipTable, statusTable, stationsTrendTable, stationsLabel, tableDetails, temperatureTable, topStationsTable, weekdayTable } from "./tables.js";
 import { renderCitySelector, renderSummaryCards, stateBox, tabLabel } from "./ui.js";
 
-const SECTION_ICON = { weather: "weather", transport: "train", bikes: "bike" };
+const SECTION_ICON = { weather: "weather", transport: "train", bikes: "bike", mobility: "traffic" };
 
 function panelHead(name, section, scopeIcon, scopeText) {
   const title = h("h2", {}, icon(SECTION_ICON[name], "md"), h("span", {}, tabLabel(name, section)));
@@ -127,7 +129,25 @@ function renderBikes(host, dashboard, ctx) {
   host.append(cards, h("div", { class: "grid" }, top.figure, status.figure, ...historyCards(dashboard, ctx)), note);
 }
 
-const RENDERERS = { weather: renderWeather, transport: renderTransport, bikes: renderBikes };
+// Short note listing days with no data or flagged as incomplete. Nothing to say: null.
+function mobilityNote(section) {
+  const dates = missingDates(section);
+  return dates.length ? h("p", { class: "note" }, icon("warn"), h("span", {}, format("mobility.gaps_note", { dates: formatList(dates.map(formatDay)) }))) : null;
+}
+
+function renderMobility(host, dashboard, ctx) {
+  const section = getSection(dashboard, "mobility");
+  host.append(panelHead("mobility", section, section.demo === false ? "source" : "info", t(section.demo === false ? "mobility.scope" : "mobility.scope_demo")));
+  const cards = h("div", { class: "cards" });
+  renderSummaryCards(cards, "mobility", section);
+  const daily = chartCard({ titleKey: "chart.mobility_daily.title", unit: t("chart.mobility_daily.axis"), section, wide: true, size: "tall", label: periodLabel("chart.mobility_daily.title", section.dates), table: mobilityDailyTable(section) });
+  daily.figure.append(h("figcaption", {}, t("mobility.other_hint")));
+  const share = chartCard({ titleKey: "chart.mobility_share.title", unit: t("chart.mobility_share.axis"), section, wide: true, size: "tall", label: countLabel("chart.mobility_share.title", section.modes.length), table: mobilityShareTable(section) });
+  ctx.charts.push(buildDailyChart(daily.canvas, section), buildShareChart(share.canvas, section));
+  host.append(cards, h("div", { class: "grid" }, daily.figure, share.figure), mobilityNote(section));
+}
+
+const RENDERERS = { weather: renderWeather, transport: renderTransport, bikes: renderBikes, mobility: renderMobility };
 
 // ctx: { cityId, onCity, charts }. A section that is missing or fails to draw becomes an "unavailable" box.
 export function renderPanel(host, name, dashboard, ctx) {

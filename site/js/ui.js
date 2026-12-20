@@ -2,12 +2,13 @@
 import { eaqiBandIndex, eaqiBandKey } from "./charts_weather.js";
 import { sortedLineTotals } from "./charts_transport.js";
 import { SECTION_NAMES, getSection, hasAirData, isStale } from "./data.js";
+import { bikesPer100Cars, dayTotal, latestIndex } from "./mobility_stats.js";
 import { isDemo, renderDemoBadge } from "./demo.js";
 import { clear, h, icon } from "./dom.js";
-import { LANGS, format, formatDateTime, formatNumber, t } from "./i18n.js";
+import { LANGS, format, formatDateTime, formatFullDay, formatNumber, t } from "./i18n.js";
 
 let focusTabNext = false;
-const TAB_ICONS = { weather: "weather", transport: "train", bikes: "bike" };
+const TAB_ICONS = { weather: "weather", transport: "train", bikes: "bike", mobility: "traffic" };
 
 export function destroyCharts(charts) {
   charts.splice(0).forEach((chart) => chart.destroy());
@@ -104,6 +105,8 @@ export function renderAttribution(dashboard) {
   if (transport && isDemo(transport)) footer.append(attributionLine("info", t("attribution.demo_mobility")));
   const bikes = getSection(dashboard, "bikes");
   if (bikes) footer.append(isDemo(bikes) ? attributionLine("info", t("attribution.demo_bikes")) : attributionLine("source", t("attribution.bikes")));
+  const mobility = getSection(dashboard, "mobility");
+  if (mobility) footer.append(isDemo(mobility) ? attributionLine("info", t("attribution.demo_mobility_counts")) : attributionLine("source", t("attribution.mobility")));
 }
 
 function summaryCard({ hue, iconId, labelKey, value, unit = "", sub = null, swatch = null, section }) {
@@ -159,8 +162,18 @@ function bikesCards(section) {
   ];
 }
 
+function mobilityCards(section) {
+  const i = latestIndex(section);
+  const total = i < 0 ? null : dayTotal(section, i);
+  const bikes = i < 0 ? null : section.series.bikes?.[i] ?? null;
+  const ratio = i < 0 ? null : bikesPer100Cars(section, i);
+  const sub = i < 0 ? null : format("mobility.card_date", { date: formatFullDay(section.dates[i]) });
+  const card = (iconId, labelKey, value) => summaryCard({ hue: "sec-mobility", iconId, labelKey, value: value == null ? null : formatNumber(value, 0), sub, section });
+  return [card("traffic", "summary.mobility.total", total), card("bike", "summary.mobility.bikes", bikes), card("route", "summary.mobility.ratio", ratio)];
+}
+
 export function renderSummaryCards(host, sectionName, section, city) {
-  const builders = { weather: () => weatherCards(section, city), transport: () => transportCards(section), bikes: () => bikesCards(section) };
+  const builders = { weather: () => weatherCards(section, city), transport: () => transportCards(section), bikes: () => bikesCards(section), mobility: () => mobilityCards(section) };
   clear(host);
   builders[sectionName]().forEach((card) => host.append(card));
 }
