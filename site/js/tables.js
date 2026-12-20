@@ -4,6 +4,7 @@ import { sortedLineTotals } from "./charts_transport.js";
 import { BANDS, countBands } from "./charts_weather.js";
 import { renderDemoBadge } from "./demo.js";
 import { h } from "./dom.js";
+import { modeSeries, modeShares, otherSeries } from "./mobility_stats.js";
 import { format, formatDateTime, formatFullDay, formatNumber, t, weekdayNames } from "./i18n.js";
 
 function numberCell(value, digits = 1) {
@@ -109,4 +110,15 @@ export function countLabel(titleKey, count) {
 
 export function stationsLabel(titleKey, count, asOf) {
   return `${t(titleKey)}. ${format("chart.aria.stations", { count, datetime: formatDateTime(asOf) })}`;
+}
+
+export function mobilityDailyTable(section) {
+  const cols = [modeSeries(section, "cars"), modeSeries(section, "bikes"), modeSeries(section, "motorbikes"), otherSeries(section)];
+  const names = ["cars", "bikes", "motorbikes", "other"].map((m) => t(`mobility.mode.${m}`));
+  return { headers: [t("table.date"), ...names], rows: section.dates.map((day, i) => [textCell(formatFullDay(day)), ...cols.map((col) => numberCell(col[i], 0))]) };
+}
+
+export function mobilityShareTable(section) {
+  const rows = modeShares(section).map((r) => [textCell(t(`mobility.mode.${r.mode}`)), h("td", {}, r.share == null ? "–" : formatNumber(r.share, 1, true)), numberCell(r.total, 0)]);
+  return { headers: [t("table.mode"), t("table.share"), t("table.total")], rows };
 }

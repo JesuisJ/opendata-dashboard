@@ -1,10 +1,11 @@
 // Reads dashboard.json and picks sections / cities. No calculation here.
-export const SECTION_NAMES = ["weather", "transport", "bikes"];
+export const SECTION_NAMES = ["weather", "transport", "bikes", "mobility"];
 
 const REQUIRED_KEYS = {
   weather: ["cities"],
   transport: ["dates", "lines", "series", "summary"],
   bikes: ["as_of", "summary", "top_stations"],
+  mobility: ["dates", "modes", "series"],
 };
 
 export async function loadDashboard(url) {
@@ -35,6 +36,7 @@ export function isSectionUsable(name, section) {
   const hasKeys = REQUIRED_KEYS[name].every((key) => section[key] != null);
   if (name === "weather") return hasKeys && Array.isArray(section.cities) && section.cities.length > 0;
   if (name === "bikes") return hasKeys && Array.isArray(section.top_stations) && section.summary.stations != null;
+  if (name === "mobility") return hasKeys && Array.isArray(section.dates) && section.dates.length > 0 && Array.isArray(section.modes);
   return hasKeys;
 }
 

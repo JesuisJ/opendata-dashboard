@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 VALID_MODES = {"live", "demo"}
-SOURCE_KEYS = {"weather", "transport", "bikes"}
+SOURCE_KEYS = {"weather", "transport", "bikes", "mobility"}
 
 
 def _read_json(path: Path):

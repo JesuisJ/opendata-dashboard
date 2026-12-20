@@ -7,9 +7,9 @@ import { execFileSync } from "node:child_process";
 const PORT = 8765;
 const BASE = `http://127.0.0.1:${PORT}`;
 const LANGS = ["en", "fr", "ko"];
-const EXPECTED_CANVASES = { weather: 4, transport: 3, bikes: 4 };
+const EXPECTED_CANVASES = { weather: 4, transport: 3, bikes: 4, mobility: 2 };
 const VIEWPORTS = [{ width: 1280, height: 900 }, { width: 390, height: 844 }];
-const RAW_KEY = /\b(table|chart|bikes|status|history|tab|demo)\.[a-z_.]+\b/;
+const RAW_KEY = /\b(table|chart|bikes|mobility|status|history|tab|demo)\.[a-z_.]+\b/;
 
 // Uses the local playwright (npm ci); falls back to the globally installed one for local runs.
 async function loadPlaywright() {

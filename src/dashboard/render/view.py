@@ -1,6 +1,6 @@
-"""Build the per-section structures of dashboard.json (schema_version 4)."""
+"""Build the per-section structures of dashboard.json (schema_version 5)."""
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 WEATHER_FIELDS = ("temp_max_c", "temp_min_c", "precip_mm", "pm25_mean", "eaqi_max")
 
 
@@ -48,6 +48,22 @@ def build_bikes_history_section(records: list[dict], demo: bool) -> dict:
         "source": "gbfs-velib-history",
         "days": len(records),
         "records": records,
+    }
+
+
+def build_mobility_section(summary: dict, demo: bool) -> dict:
+    """Daily road/bike counts per mode for the last complete days (Ville de Paris, ODbL)."""
+    return {
+        "demo": demo,
+        "source": "demo-mobility" if demo else "paris-multimodal-counts",
+        "scope": "paris",
+        "provider": "Ville de Paris",
+        "license": "ODbL",
+        "dataset": "comptage-multimodal-comptages",
+        "dates": summary["dates"],
+        "modes": list(summary["series"]),
+        "series": summary["series"],
+        "flagged_days": summary["flagged"],
     }
 
 

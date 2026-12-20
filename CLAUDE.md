@@ -72,7 +72,7 @@ node tests/ui/smoke.mjs     # 화면 스모크 (npm ci 후, DEMO 18조합)
 빌드와 미리보기:
 
 ```bash
-sh scripts/build_site.sh                               # 실데이터로 _site/ 빌드 (Open-Meteo 10회 + Vélib' 2회 호출)
+sh scripts/build_site.sh                               # 실데이터로 _site/ 빌드 (Open-Meteo 10회 + Vélib' 2회 + 파리 교통 계수 3회 호출)
 PYTHONPATH=src python -m dashboard.pipeline --demo --out site  # DEMO 파일 다시 만들기 (네트워크 없음)
 python -m http.server 8000 -d _site                    # 미리보기 (DEMO는 -d site)
 ```
