@@ -1,2 +1,3 @@
 {"date": "2026-12-18", "as_of": "2026-12-18T21:34:02Z", "stations": 1392, "bikes": 16292, "mechanical": 10692, "ebike": 5600, "docks": 26366, "empty_stations": 52, "full_stations": 23, "partial_stations": 1317, "excluded_stations": 133}
 {"date": "2026-12-19", "as_of": "2026-12-19T10:49:14Z", "stations": 1392, "bikes": 16948, "mechanical": 10987, "ebike": 5961, "docks": 25905, "empty_stations": 62, "full_stations": 18, "partial_stations": 1312, "excluded_stations": 133}
+{"date": "2026-12-20", "as_of": "2026-12-20T10:52:34Z", "stations": 1500, "bikes": 18778, "mechanical": 11754, "ebike": 7024, "docks": 27933, "empty_stations": 65, "full_stations": 47, "partial_stations": 1388, "excluded_stations": 25}
