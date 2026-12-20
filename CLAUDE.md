@@ -66,7 +66,7 @@ ruff check .                # 린트
 ruff format --check .       # 포맷 검사
 pytest                      # 테스트 (네트워크 차단됨)
 node --test "tests/js/*.test.mjs"   # JS 단위 테스트 (Node 내장, 의존성 0)
-node tests/ui/smoke.mjs     # 화면 스모크 (npm ci 후, DEMO 18조합)
+node tests/ui/smoke.mjs     # 화면 스모크 (npm ci 후, DEMO 24조합)
 ```
 
 빌드와 미리보기:

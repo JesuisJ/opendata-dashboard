@@ -166,7 +166,7 @@ def test_transport_live_mode_exits_one_with_message(tmp_path, capsys):
         sleep=lambda s: None,
     )
     assert code == 1
-    assert "개발 예정" in capsys.readouterr().err
+    assert "transport stays DEMO" in capsys.readouterr().err
     assert not out.exists()
 
 

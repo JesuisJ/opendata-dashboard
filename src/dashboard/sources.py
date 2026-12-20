@@ -2,7 +2,7 @@
 
 from dashboard.demo.transport import make_demo_transport_rows
 
-NOT_READY = "live mode is under development (개발 예정)"
+NOT_READY = "live mode is not available; transport stays DEMO (decision 017)"
 
 
 def supply_transport_rows(
