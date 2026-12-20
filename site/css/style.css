@@ -78,7 +78,7 @@ header { background: var(--page); border-bottom: 1px solid var(--border); }
 .badge .ico { width: 11px; height: 11px; stroke-width: 2.6; vertical-align: 0; }
 
 /* tabs */
-nav.tabs { border-bottom: 1px solid var(--border); background: var(--page); }
+nav.tabs { min-height: 48px; border-bottom: 1px solid var(--border); background: var(--page); }
 .tablist { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .tab { flex: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border: 0; background: none; color: var(--ink-2); font: inherit; font-weight: 550; padding: 12px 14px 10px; min-height: 44px; border-bottom: 3px solid transparent; cursor: pointer; }
 .tab .ico { color: var(--tc); }
@@ -86,7 +86,7 @@ nav.tabs { border-bottom: 1px solid var(--border); background: var(--page); }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--tc); }
 .tab.weather { --tc: var(--sec-weather); } .tab.transport { --tc: var(--sec-transport); } .tab.bikes { --tc: var(--sec-bikes); }
 
-main { padding-bottom: 40px; }
+main { padding-bottom: 40px; min-height: 80vh; }
 .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 24px 0 12px; }
 .panel-head h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .panel-head h2 .ico { color: var(--sc); }
@@ -142,6 +142,8 @@ figure.chart figcaption { color: var(--ink-2); font-size: 12px; margin-top: 4px;
 
 /* states */
 .state { display: grid; place-items: center; text-align: center; min-height: 180px; color: var(--ink-2); border: 1px dashed var(--axis); border-radius: 8px; padding: 16px; font-size: 14px; }
+main[aria-busy="true"], main[aria-busy="true"] ~ footer { visibility: hidden; animation: reveal 0s 0.8s forwards; }
+@keyframes reveal { to { visibility: visible; } }
 .state .ico.lg { color: var(--ink-3); display: block; margin: 0 auto 8px; }
 .state strong { display: block; color: var(--ink); margin-bottom: 4px; }
 .state.error { border: 1px solid var(--error); background: color-mix(in srgb, var(--error) 6%, var(--surface)); }

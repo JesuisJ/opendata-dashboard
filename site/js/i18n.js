@@ -62,6 +62,9 @@ export function applyTranslations(root = document) {
   root.querySelectorAll("[data-i18n-aria-label]").forEach((node) => {
     node.setAttribute("aria-label", t(node.dataset.i18nAriaLabel));
   });
+  root.querySelectorAll("[data-i18n-content]").forEach((node) => {
+    node.setAttribute("content", t(node.dataset.i18nContent));
+  });
 }
 
 export function formatNumber(value, digits = 1, fixed = false) {
