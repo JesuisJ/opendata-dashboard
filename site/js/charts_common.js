@@ -117,7 +117,8 @@ export function baseOptions({ legend = false, unit = "", horizontal = false, sca
     locale: getLang(),
     indexAxis: horizontal ? "y" : "x",
     interaction: { mode: "index", axis: horizontal ? "y" : "x", intersect: false },
-    layout: { padding: { top: 16, right: 4 } },
+    // Horizontal bars get room on the right so the value label after the longest bar is not cut off.
+    layout: { padding: { top: 16, right: horizontal ? 32 : 4 } },
     plugins: { legend: legendConfig(legend), tooltip: tooltipConfig(unit, horizontal) },
     scales,
   };
