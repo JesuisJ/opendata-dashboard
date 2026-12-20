@@ -8,6 +8,7 @@ from dashboard.fetch.raw_store import load_raw, save_raw, wrap_raw
 from dashboard.fetch.velib import INFORMATION_URL, STATUS_URL, fetch_velib
 from dashboard.render.view import build_bikes_section
 from dashboard.transform.bikes import summarize_snapshot, top_stations
+from dashboard.transform.bikes_checks import check_snapshot
 from dashboard.transform.mobility_rows import validate_station_rows
 from dashboard.transform.velib import join_stations
 
@@ -70,4 +71,6 @@ def build_live_bikes(
     rows, excluded = join_stations(raw["information"], raw["status"])
     if not rows:
         raise ValueError("velib: no usable stations after exclusion rules")
-    return _section(rows, _iso(raw["status"]["lastUpdatedOther"]), excluded, False)
+    section = _section(rows, _iso(raw["status"]["lastUpdatedOther"]), excluded, False)
+    check_snapshot(section["summary"], section["excluded_stations"])
+    return section

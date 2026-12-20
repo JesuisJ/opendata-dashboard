@@ -75,3 +75,13 @@ def test_last_days_window():
     records.append(rec("2026-12-18"))
     out = last_days(records, date(2026, 12, 18), 30)
     assert [r["date"] for r in out] == ["2026-11-19", "2026-12-18"]
+
+
+def test_bikes_must_equal_mechanical_plus_ebike():
+    with pytest.raises(ValueError, match="mechanical"):
+        validate_history([{**rec("2026-12-18"), "bikes": 11}])
+
+
+def test_partial_stations_cannot_exceed_stations():
+    with pytest.raises(ValueError, match="partial_stations"):
+        validate_history([{**rec("2026-12-18"), "partial_stations": 5}])
