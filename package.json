@@ -1,0 +1,9 @@
+{
+  "name": "opendata-dashboard-tests",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only tooling for the UI smoke test. The site itself has no build step and no runtime dependencies.",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
