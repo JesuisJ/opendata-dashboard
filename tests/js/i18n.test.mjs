@@ -53,9 +53,47 @@ test("format: falsy values (0, empty string) are substituted", async () => {
   assert.equal(format("chart.period", { from: 0, to: "" }), "Covers 0 to ");
 });
 
-test("every locale has the same keys as English", () => {
-  const en = Object.keys(readLocale("en")).sort();
-  for (const lang of ["fr", "ko"]) assert.deepEqual(Object.keys(readLocale(lang)).sort(), en, lang);
+const baseKeys = (lang) => Object.keys(readLocale(lang)).filter((k) => !k.endsWith(".one")).sort();
+const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
+
+test("every locale has the same base keys as English", () => {
+  for (const lang of ["fr", "ko"]) assert.deepEqual(baseKeys(lang), baseKeys("en"), lang);
+});
+
+test("every .one key has a base key with the same placeholders", () => {
+  for (const lang of ["en", "fr", "ko"]) {
+    const data = readLocale(lang);
+    for (const key of Object.keys(data).filter((k) => k.endsWith(".one"))) {
+      const baseKey = key.slice(0, -4);
+      assert.ok(baseKey in data, `${lang}: ${key} has no base key`);
+      assert.deepEqual(placeholders(data[key]), placeholders(data[baseKey]), `${lang}: ${key}`);
+    }
+  }
+});
+
+test("format: English plural (1 singular, 2 plural, 1000 localized)", async () => {
+  await loadLocale("en");
+  assert.equal(format("chart.aria.items", { count: 1 }), "1 category");
+  assert.equal(format("chart.aria.items", { count: 2 }), "2 categories");
+  assert.equal(format("chart.aria.items", { count: 1000 }), "1,000 categories");
+});
+
+test("format: French treats 0 and 1 as singular", async () => {
+  await loadLocale("fr");
+  assert.equal(format("transport.top_count", { count: 0 }), "0 perturbation");
+  assert.equal(format("transport.top_count", { count: 1 }), "1 perturbation");
+  assert.equal(format("transport.top_count", { count: 2 }), "2 perturbations");
+});
+
+test("format: Korean has no plural form", async () => {
+  await loadLocale("ko");
+  assert.equal(format("transport.top_count", { count: 1 }), "장애 1건");
+});
+
+test("format: key without .one keeps the old behaviour; string count never picks .one", async () => {
+  await loadLocale("en");
+  assert.equal(format("bikes.share_sub", { count: 1, total: "12" }), "1 of 12 stations");
+  assert.equal(format("chart.aria.items", { count: "1" }), "1 categories");
 });
 
 test("formatNumber: digits and fixed", async () => {
