@@ -17,7 +17,7 @@
   "demo.badge": "DEMO",
   "demo.watermark": "DEMO",
   "weather.scope": "Source : Open-Meteo · valeurs quotidiennes",
-  "weather.scope_demo": "Valeurs d'exemple générées par ce site · valeurs quotidiennes",
+  "weather.scope_demo": "Valeurs d'échantillon générées par ce site · valeurs quotidiennes",
   "city.paris": "Paris",
   "city.lyon": "Lyon",
   "city.marseille": "Marseille",
