@@ -11,3 +11,4 @@
 {"date": "2026-12-28", "as_of": "2026-12-28T14:23:15Z", "stations": 1503, "bikes": 20217, "mechanical": 12365, "ebike": 7852, "docks": 27470, "empty_stations": 38, "full_stations": 53, "partial_stations": 1412, "excluded_stations": 23}
 {"date": "2026-12-29", "as_of": "2026-12-29T13:34:58Z", "stations": 1502, "bikes": 19913, "mechanical": 12294, "ebike": 7619, "docks": 27710, "empty_stations": 33, "full_stations": 37, "partial_stations": 1432, "excluded_stations": 24}
 {"date": "2026-12-30", "as_of": "2026-12-30T12:52:35Z", "stations": 1502, "bikes": 20346, "mechanical": 12403, "ebike": 7943, "docks": 27124, "empty_stations": 37, "full_stations": 30, "partial_stations": 1435, "excluded_stations": 24}
+{"date": "2026-12-31", "as_of": "2026-12-31T13:11:12Z", "stations": 1466, "bikes": 19694, "mechanical": 12202, "ebike": 7492, "docks": 26578, "empty_stations": 42, "full_stations": 36, "partial_stations": 1388, "excluded_stations": 60}
