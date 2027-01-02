@@ -1,1 +1,2 @@
 {"date": "2027-01-01", "as_of": "2027-01-01T13:42:38Z", "stations": 1480, "bikes": 19975, "mechanical": 12294, "ebike": 7681, "docks": 26739, "empty_stations": 23, "full_stations": 17, "partial_stations": 1440, "excluded_stations": 46}
+{"date": "2027-01-02", "as_of": "2027-01-02T12:18:22Z", "stations": 1501, "bikes": 19778, "mechanical": 12240, "ebike": 7538, "docks": 27789, "empty_stations": 33, "full_stations": 30, "partial_stations": 1438, "excluded_stations": 25}
